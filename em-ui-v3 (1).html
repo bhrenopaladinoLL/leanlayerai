@@ -1,0 +1,1096 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lean Layer — EM Command Center</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0c0716;--bg-card:#130e20;--bg-alt:#0f0a1a;--bg-surface:#1a1230;--bg-hover:#1e1638;--text:#f0ecf7;--text2:#a99bc4;--text3:#6e5a8e;--text4:#4a3d66;--purple:#9333ea;--purple-l:#c084fc;--magenta:#c026d3;--violet:#a78bfa;--green:#22c55e;--green-d:#166534;--green-g:rgba(34,197,94,0.1);--red:#ef4444;--red-d:#7f1d1d;--red-g:rgba(239,68,68,0.08);--amber:#f59e0b;--amber-g:rgba(245,158,11,0.08);--blue:#3b82f6;--blue-g:rgba(59,130,246,0.08);--cyan:#06b6d4;--border:#231a3a;--border-l:#342860;--grad:linear-gradient(135deg,#9333ea,#c026d3);}
+*{margin:0;padding:0;box-sizing:border-box;}html,body{height:100%;}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);overflow:hidden;display:flex;}
+::-webkit-scrollbar{width:5px;}::-webkit-scrollbar-track{background:transparent;}::-webkit-scrollbar-thumb{background:var(--border-l);border-radius:10px;}
+.sidebar{width:240px;height:100vh;background:var(--bg-alt);border-right:1px solid var(--border);display:flex;flex-direction:column;flex-shrink:0;z-index:50;transition:transform 0.3s;}
+.sidebar-brand{padding:1.5rem;border-bottom:1px solid var(--border);}.sidebar-brand h1{font-family:'DM Serif Display',serif;font-size:1.15rem;background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}.sidebar-brand p{font-size:0.65rem;color:var(--text3);letter-spacing:1.5px;text-transform:uppercase;margin-top:2px;}
+.sidebar-user{padding:1rem 1.5rem;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:0.7rem;}.sidebar-avatar{width:34px;height:34px;border-radius:10px;background:var(--grad);display:flex;align-items:center;justify-content:center;font-size:0.8rem;font-weight:700;color:white;flex-shrink:0;}.sidebar-uname{font-size:0.82rem;font-weight:600;}.sidebar-urole{font-size:0.68rem;color:var(--text3);}
+.sidebar-nav{flex:1;padding:1rem 0;overflow-y:auto;}.nav-group-label{font-size:0.6rem;letter-spacing:2px;text-transform:uppercase;color:var(--text4);padding:0.8rem 1.5rem 0.4rem;font-weight:600;}
+.nav-item{display:flex;align-items:center;gap:0.7rem;padding:0.6rem 1.5rem;margin:0.1rem 0.5rem;border-radius:8px;cursor:pointer;transition:all 0.2s;font-size:0.82rem;color:var(--text2);font-weight:500;}.nav-item:hover{background:var(--bg-hover);color:var(--text);}.nav-item.active{background:rgba(147,51,234,0.12);color:var(--purple-l);}
+.nav-item .nav-icon{width:20px;text-align:center;font-size:0.95rem;}.nav-item .badge{margin-left:auto;font-size:0.6rem;font-weight:700;background:var(--red);color:white;padding:0.1rem 0.4rem;border-radius:4px;font-family:'JetBrains Mono',monospace;}.nav-item .badge-g{margin-left:auto;font-size:0.6rem;font-weight:700;background:rgba(34,197,94,0.15);color:var(--green);padding:0.1rem 0.4rem;border-radius:4px;font-family:'JetBrains Mono',monospace;}
+.sidebar-footer{padding:1rem 1.5rem;border-top:1px solid var(--border);font-size:0.65rem;color:var(--text4);}
+.main{flex:1;height:100vh;overflow-y:auto;position:relative;}
+.main-header{position:sticky;top:0;z-index:40;background:rgba(12,7,22,0.88);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);padding:1rem 2rem;display:flex;align-items:center;justify-content:space-between;}.main-header h2{font-family:'DM Serif Display',serif;font-size:1.3rem;}.main-header .date-badge{display:flex;align-items:center;gap:0.5rem;font-size:0.78rem;color:var(--text2);background:var(--bg-card);border:1px solid var(--border);padding:0.4rem 1rem;border-radius:8px;}.main-header .date-badge .today-dot{width:6px;height:6px;background:var(--green);border-radius:50%;animation:pulse 2s infinite;}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1);}50%{opacity:0.4;transform:scale(0.8);}}
+.content{padding:1.5rem 2rem 3rem;}.page{display:none;}.page.active{display:block;}
+.stats-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1rem;margin-bottom:2rem;}
+.stat-card{background:var(--bg-card);border:1px solid var(--border);border-radius:14px;padding:1.2rem 1.4rem;transition:all 0.3s;cursor:default;}.stat-card:hover{border-color:var(--border-l);transform:translateY(-2px);}.stat-card .stat-label{font-size:0.7rem;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-bottom:0.4rem;}.stat-card .stat-value{font-family:'DM Serif Display',serif;font-size:1.8rem;}.stat-card .stat-value.green{color:var(--green);}.stat-card .stat-value.red{color:var(--red);}.stat-card .stat-value.amber{color:var(--amber);}.stat-card .stat-value.purple{color:var(--purple-l);}.stat-card .stat-sub{font-size:0.7rem;color:var(--text3);margin-top:0.2rem;}
+.section-label{font-size:0.68rem;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--text3);margin-bottom:1rem;display:flex;align-items:center;gap:0.5rem;}.section-label .count{background:var(--bg-surface);padding:0.15rem 0.5rem;border-radius:4px;font-family:'JetBrains Mono',monospace;font-size:0.6rem;color:var(--purple-l);}
+.meetings-list{display:flex;flex-direction:column;gap:0.6rem;margin-bottom:2.5rem;}
+.meeting-card{background:var(--bg-card);border:1px solid var(--border);border-radius:12px;padding:1rem 1.2rem;display:flex;align-items:center;gap:1rem;cursor:pointer;transition:all 0.3s;position:relative;overflow:hidden;}.meeting-card:hover{border-color:var(--border-l);background:var(--bg-hover);transform:translateX(4px);}.meeting-card.at-risk{border-left:3px solid var(--red);}.meeting-card.at-risk::before{content:'';position:absolute;top:0;left:0;bottom:0;width:40px;background:linear-gradient(90deg,rgba(239,68,68,0.06),transparent);}.meeting-card.completed{opacity:0.7;}.meeting-card.completed:hover{opacity:1;}
+.mc-time{flex-shrink:0;width:70px;text-align:center;}.mc-time .t{font-family:'JetBrains Mono',monospace;font-size:0.82rem;font-weight:600;}.mc-time .dur{font-size:0.6rem;color:var(--text3);}
+.mc-info{flex:1;min-width:0;}.mc-info h4{font-size:0.88rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}.mc-info .mc-client{font-size:0.75rem;color:var(--text2);margin-top:0.15rem;}.mc-tags{display:flex;gap:0.4rem;flex-wrap:wrap;margin-top:0.4rem;}
+.mtag{font-size:0.6rem;padding:0.15rem 0.5rem;border-radius:4px;font-weight:600;letter-spacing:0.3px;}.mtag.qbr{background:rgba(147,51,234,0.12);color:var(--purple-l);}.mtag.internal{background:var(--blue-g);color:var(--blue);}.mtag.kickoff{background:var(--green-g);color:var(--green);}.mtag.escalation{background:var(--red-g);color:var(--red);}.mtag.checkin{background:var(--amber-g);color:var(--amber);}.mtag.retainer{background:rgba(6,182,212,0.08);color:var(--cyan);}.mtag.project{background:rgba(147,51,234,0.08);color:var(--violet);}.mtag.done{background:rgba(34,197,94,0.06);color:var(--green);}
+.mc-status{flex-shrink:0;display:flex;flex-direction:column;align-items:flex-end;gap:0.3rem;}.mc-status .risk-badge{font-size:0.6rem;font-weight:700;color:var(--red);background:var(--red-g);padding:0.15rem 0.5rem;border-radius:4px;display:flex;align-items:center;gap:0.3rem;font-family:'JetBrains Mono',monospace;}.mc-status .risk-badge::before{content:'';width:5px;height:5px;background:var(--red);border-radius:50%;animation:pulse 1.5s infinite;}.mc-status .completed-badge{font-size:0.6rem;color:var(--green);background:var(--green-g);padding:0.15rem 0.5rem;border-radius:4px;font-weight:600;}
+.mc-chevron{color:var(--text4);font-size:0.8rem;flex-shrink:0;transition:transform 0.2s;}.meeting-card:hover .mc-chevron{transform:translateX(3px);color:var(--text3);}
+/* Detail Panel */
+.detail-overlay{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.6);z-index:200;display:none;opacity:0;transition:opacity 0.3s;}.detail-overlay.open{display:flex;justify-content:flex-end;}.detail-overlay.visible{opacity:1;}
+.detail-panel{width:560px;max-width:100%;height:100vh;background:var(--bg-alt);border-left:1px solid var(--border);overflow-y:auto;transform:translateX(100%);transition:transform 0.4s cubic-bezier(0.16,1,0.3,1);display:flex;flex-direction:column;}.detail-overlay.visible .detail-panel{transform:translateX(0);}
+.dp-header{padding:1.5rem;border-bottom:1px solid var(--border);display:flex;align-items:flex-start;justify-content:space-between;flex-shrink:0;}.dp-close{width:32px;height:32px;border-radius:8px;background:var(--bg-surface);border:1px solid var(--border);color:var(--text3);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all 0.2s;font-size:0.9rem;}.dp-close:hover{background:var(--bg-hover);color:var(--text);}
+.dp-header h3{font-family:'DM Serif Display',serif;font-size:1.2rem;margin-bottom:0.3rem;}.dp-header .dp-meta{font-size:0.75rem;color:var(--text3);}.dp-body{flex:1;overflow-y:auto;padding:1.5rem;}.dp-section{margin-bottom:1.5rem;}.dp-section-title{font-size:0.65rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--text4);margin-bottom:0.8rem;}.dp-attendees{display:flex;flex-direction:column;gap:0.5rem;}.dp-attendee{display:flex;align-items:center;gap:0.7rem;padding:0.5rem 0.7rem;background:var(--bg-card);border-radius:8px;border:1px solid var(--border);}.dp-att-avatar{width:28px;height:28px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:0.6rem;font-weight:700;color:white;flex-shrink:0;}.dp-att-name{font-size:0.8rem;font-weight:500;}.dp-att-role{font-size:0.68rem;color:var(--text3);}.dp-brief{background:var(--bg-card);border:1px solid var(--border);border-radius:12px;padding:1.2rem;font-size:0.82rem;color:var(--text2);line-height:1.7;}.dp-brief strong{color:var(--text);font-weight:600;}
+.dp-actions{display:flex;flex-direction:column;gap:0.6rem;padding:1.5rem;border-top:1px solid var(--border);flex-shrink:0;}
+.action-btn{display:flex;align-items:center;gap:0.7rem;padding:0.8rem 1.2rem;border-radius:10px;border:1px solid var(--border);background:var(--bg-card);cursor:pointer;transition:all 0.3s;font-family:'DM Sans',sans-serif;color:var(--text);font-size:0.85rem;font-weight:600;text-align:left;}.action-btn:hover{border-color:var(--border-l);background:var(--bg-hover);transform:translateY(-1px);}.action-btn.primary{background:var(--grad);border-color:transparent;color:white;}.action-btn.primary:hover{box-shadow:0 6px 25px rgba(147,51,234,0.3);transform:translateY(-2px);}.action-btn .btn-icon{font-size:1.1rem;flex-shrink:0;}.action-btn .btn-text{flex:1;}.action-btn .btn-text span{display:block;font-size:0.68rem;font-weight:400;color:var(--text3);margin-top:0.1rem;}.action-btn.primary .btn-text span{color:rgba(255,255,255,0.6);}.action-btn .btn-arrow{color:var(--text3);font-size:0.7rem;}
+/* Gen Modal */
+.gen-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:300;display:none;align-items:center;justify-content:center;opacity:0;transition:opacity 0.3s;}.gen-overlay.open{display:flex;}.gen-overlay.visible{opacity:1;}.gen-modal{width:680px;max-width:95%;max-height:90vh;background:var(--bg-alt);border:1px solid var(--border);border-radius:20px;overflow:hidden;transform:scale(0.95);transition:transform 0.4s cubic-bezier(0.16,1,0.3,1);display:flex;flex-direction:column;}.gen-overlay.visible .gen-modal{transform:scale(1);}.gm-header{padding:1.5rem;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}.gm-header h3{font-family:'DM Serif Display',serif;font-size:1.15rem;}.gm-body{flex:1;overflow-y:auto;padding:1.5rem;}.gm-step{display:none;}.gm-step.active{display:block;}.gm-field{margin-bottom:1.2rem;}.gm-field label{display:block;font-size:0.72rem;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(--text3);margin-bottom:0.5rem;}.gm-field textarea,.gm-field input,.gm-field select{width:100%;background:var(--bg-card);border:1px solid var(--border);border-radius:10px;padding:0.8rem 1rem;color:var(--text);font-family:'DM Sans',sans-serif;font-size:0.85rem;resize:vertical;transition:border-color 0.2s;outline:none;}.gm-field textarea:focus,.gm-field input:focus,.gm-field select:focus{border-color:var(--purple);}.gm-field textarea{min-height:80px;}.gm-field select{cursor:pointer;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%236e5a8e' d='M6 8L1 3h10z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 1rem center;}.gm-field select option{background:var(--bg-card);color:var(--text);}
+.gm-sentiment{display:flex;gap:0.5rem;flex-wrap:wrap;}.gm-sentiment button{flex:1;min-width:80px;padding:0.6rem;border-radius:8px;border:1px solid var(--border);background:var(--bg-card);cursor:pointer;font-family:'DM Sans',sans-serif;font-size:0.78rem;font-weight:500;color:var(--text2);transition:all 0.2s;}.gm-sentiment button:hover{border-color:var(--border-l);}.gm-sentiment button.selected{border-color:var(--purple);background:rgba(147,51,234,0.1);color:var(--purple-l);}
+.gm-submit{width:100%;padding:0.8rem;background:var(--grad);color:white;border:none;border-radius:10px;font-family:'DM Sans',sans-serif;font-size:0.9rem;font-weight:600;cursor:pointer;transition:all 0.3s;margin-top:0.5rem;}.gm-submit:hover{box-shadow:0 6px 25px rgba(147,51,234,0.3);}
+.gm-loading{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:3rem 1rem;text-align:center;}.gm-loading .spinner{width:48px;height:48px;border:3px solid var(--border);border-top-color:var(--purple-l);border-radius:50%;animation:spin 1s linear infinite;margin-bottom:1.5rem;}@keyframes spin{to{transform:rotate(360deg);}}.gm-loading h4{font-family:'DM Serif Display',serif;font-size:1.1rem;margin-bottom:0.5rem;}.gm-loading p{font-size:0.8rem;color:var(--text3);}.gm-loading .progress-steps{display:flex;flex-direction:column;gap:0.5rem;margin-top:1.5rem;text-align:left;width:100%;max-width:320px;}.prog-step{display:flex;align-items:center;gap:0.6rem;font-size:0.75rem;color:var(--text3);transition:all 0.3s;}.prog-step.done{color:var(--green);}.prog-step.active{color:var(--purple-l);}.prog-step .ps-icon{width:18px;text-align:center;}
+.gm-output{background:var(--bg-card);border:1px solid var(--border);border-radius:14px;overflow:hidden;}.gm-output-header{padding:1rem 1.2rem;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}.gm-output-header .ai-badge{font-size:0.6rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;background:rgba(147,51,234,0.15);color:var(--purple-l);padding:0.2rem 0.6rem;border-radius:4px;}.gm-output-body{padding:1.5rem;font-size:0.85rem;color:var(--text2);line-height:1.8;}.gm-output-body h4{font-family:'DM Serif Display',serif;font-size:1.05rem;color:var(--text);margin:1.2rem 0 0.5rem;}.gm-output-body h4:first-child{margin-top:0;}.gm-output-body ul{list-style:none;padding:0;}.gm-output-body li{padding:0.3rem 0;padding-left:1.2rem;position:relative;}.gm-output-body li::before{content:'▸';position:absolute;left:0;color:var(--purple-l);}.gm-output-body .highlight-box{background:rgba(147,51,234,0.06);border:1px solid rgba(147,51,234,0.15);border-radius:8px;padding:0.8rem 1rem;margin:0.8rem 0;}.gm-output-body .metric-row{display:flex;justify-content:space-between;padding:0.3rem 0;border-bottom:1px solid var(--border);}.gm-output-body .metric-row:last-child{border-bottom:none;}.gm-output-body .metric-val{font-family:'JetBrains Mono',monospace;font-weight:600;color:var(--text);}.gm-output-body .risk-flag{background:var(--red-g);border:1px solid var(--red-d);border-radius:8px;padding:0.6rem 0.8rem;margin:0.5rem 0;font-size:0.8rem;color:var(--red);}.gm-output-body .action-item{background:var(--green-g);border:1px solid var(--green-d);border-radius:8px;padding:0.6rem 0.8rem;margin:0.3rem 0;font-size:0.8rem;color:var(--green);}
+.gm-refine{display:flex;gap:0.5rem;margin-top:1rem;}.gm-refine input{flex:1;background:var(--bg-card);border:1px solid var(--border);border-radius:8px;padding:0.6rem 0.8rem;color:var(--text);font-family:'DM Sans',sans-serif;font-size:0.82rem;outline:none;}.gm-refine input:focus{border-color:var(--purple);}.gm-refine button{padding:0.6rem 1.2rem;background:var(--grad);color:white;border:none;border-radius:8px;cursor:pointer;font-family:'DM Sans',sans-serif;font-weight:600;font-size:0.8rem;}
+/* Customer cards */
+.cust-grid{display:flex;flex-direction:column;gap:0.8rem;}.cust-card{background:var(--bg-card);border:1px solid var(--border);border-radius:14px;padding:1.3rem 1.5rem;cursor:pointer;transition:all 0.3s;position:relative;overflow:hidden;display:grid;grid-template-columns:1fr 180px auto;gap:1.5rem;align-items:center;}.cust-card:hover{border-color:var(--border-l);transform:translateX(4px);box-shadow:0 8px 30px rgba(147,51,234,0.06);}.cust-card.at-risk{border-left:3px solid var(--red);}@media(max-width:900px){.cust-card{grid-template-columns:1fr;gap:0.8rem;}}
+.cc-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:0.8rem;}.cc-header h4{font-size:1rem;font-weight:600;}.cc-health{font-size:0.65rem;font-weight:700;padding:0.15rem 0.5rem;border-radius:4px;font-family:'JetBrains Mono',monospace;}.cc-health.healthy{background:var(--green-g);color:var(--green);}.cc-health.at-risk{background:var(--red-g);color:var(--red);}.cc-health.watch{background:var(--amber-g);color:var(--amber);}
+.cc-metrics{display:grid;grid-template-columns:1fr 1fr;gap:0.4rem;margin-bottom:0.6rem;}.cc-metric{background:var(--bg-alt);border-radius:8px;padding:0.5rem 0.7rem;}.cc-metric .cm-label{font-size:0.58rem;color:var(--text4);text-transform:uppercase;letter-spacing:0.5px;}.cc-metric .cm-value{font-family:'JetBrains Mono',monospace;font-size:0.82rem;font-weight:600;margin-top:0.1rem;}.cc-metric .cm-value.over{color:var(--red);}.cc-metric .cm-value.under{color:var(--green);}.cc-metric .cm-value.neutral{color:var(--text);}.cc-tags{display:flex;gap:0.4rem;flex-wrap:wrap;margin-bottom:0.6rem;}.pacing-bar{height:5px;background:var(--bg-surface);border-radius:3px;overflow:hidden;margin-top:0.3rem;}.pacing-fill{height:100%;border-radius:3px;transition:width 0.5s;}
+.cc-right{display:flex;flex-direction:column;justify-content:space-between;min-width:180px;align-self:stretch;}
+.cc-g2{margin-top:0.8rem;padding-top:0.8rem;border-top:1px solid var(--border);}.cc-g2-header{display:flex;align-items:center;justify-content:space-between;cursor:pointer;padding:0.3rem 0;}.cc-g2-header .g2-label{font-size:0.68rem;font-weight:600;color:var(--text3);display:flex;align-items:center;gap:0.5rem;letter-spacing:0.5px;}.g2-star{color:var(--amber);font-size:0.75rem;}.g2-count{font-family:'JetBrains Mono',monospace;font-size:0.7rem;font-weight:700;padding:0.1rem 0.4rem;border-radius:4px;background:rgba(245,158,11,0.1);color:var(--amber);}.g2-chevron{color:var(--text4);font-size:0.7rem;transition:transform 0.25s;}.g2-chevron.open{transform:rotate(90deg);}.cc-g2-body{max-height:0;overflow:hidden;transition:max-height 0.35s ease;}.cc-g2-body.open{max-height:500px;}
+.g2-person{display:flex;align-items:center;gap:0.6rem;padding:0.45rem 0;border-bottom:1px solid rgba(255,255,255,0.02);}.g2-person:last-child{border-bottom:none;}.g2-avatar{width:24px;height:24px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:0.55rem;font-weight:700;color:white;flex-shrink:0;}.g2-pname{font-size:0.75rem;font-weight:500;flex:1;min-width:0;}.g2-prole{font-size:0.62rem;color:var(--text4);display:block;}.g2-sentiment{font-size:0.65rem;padding:0.1rem 0.4rem;border-radius:4px;font-weight:600;flex-shrink:0;}.g2-sentiment.pos{background:var(--green-g);color:var(--green);}.g2-sentiment.neg{background:var(--red-g);color:var(--red);}.g2-sentiment.neu{background:var(--amber-g);color:var(--amber);}.g2-reviewed{font-size:0.6rem;font-weight:700;flex-shrink:0;padding:0.1rem 0.4rem;border-radius:4px;}.g2-reviewed.yes{background:rgba(245,158,11,0.12);color:var(--amber);}.g2-reviewed.no{background:var(--bg-surface);color:var(--text4);}
+.cc-bottom{display:flex;align-items:center;justify-content:space-between;padding-top:0.8rem;border-top:1px solid var(--border);margin-top:0.6rem;}.cc-bottom .cc-date{font-size:0.7rem;color:var(--text3);}.cc-bottom .cc-actions{display:flex;gap:0.4rem;}.cc-action-btn{padding:0.3rem 0.7rem;border-radius:6px;border:1px solid var(--border);background:var(--bg-surface);font-size:0.65rem;font-weight:600;color:var(--text2);cursor:pointer;transition:all 0.2s;font-family:'DM Sans',sans-serif;}.cc-action-btn:hover{border-color:var(--purple);color:var(--purple-l);}.cc-action-btn.primary{background:var(--grad);border-color:transparent;color:white;}
+/* Customer detail */
+.cust-detail-header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:2rem;flex-wrap:wrap;gap:1rem;}.cdh-left h2{font-family:'DM Serif Display',serif;font-size:1.6rem;margin-bottom:0.3rem;}.cdh-left .cdh-meta{display:flex;gap:1rem;flex-wrap:wrap;}.cdh-left .cdh-meta span{font-size:0.75rem;color:var(--text3);display:flex;align-items:center;gap:0.3rem;}.cdh-actions{display:flex;gap:0.5rem;flex-wrap:wrap;}.cdh-btn{padding:0.5rem 1rem;border-radius:8px;border:1px solid var(--border);background:var(--bg-card);font-size:0.78rem;font-weight:600;color:var(--text2);cursor:pointer;transition:all 0.2s;font-family:'DM Sans',sans-serif;display:flex;align-items:center;gap:0.4rem;}.cdh-btn:hover{border-color:var(--border-l);color:var(--text);}.cdh-btn.primary{background:var(--grad);border-color:transparent;color:white;}.cdh-btn.primary:hover{box-shadow:0 4px 20px rgba(147,51,234,0.25);}
+.cd-grid{display:grid;grid-template-columns:2fr 1fr;gap:1.5rem;}@media(max-width:900px){.cd-grid{grid-template-columns:1fr;}}.cd-card{background:var(--bg-card);border:1px solid var(--border);border-radius:14px;padding:1.4rem;margin-bottom:1rem;}.cd-card h4{font-size:0.68rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--text4);margin-bottom:1rem;}.cd-row{display:flex;justify-content:space-between;align-items:center;padding:0.5rem 0;border-bottom:1px solid rgba(255,255,255,0.03);}.cd-row:last-child{border-bottom:none;}.cd-row .label{font-size:0.82rem;color:var(--text2);}.cd-row .value{font-family:'JetBrains Mono',monospace;font-size:0.82rem;font-weight:600;color:var(--text);}
+.back-btn{display:inline-flex;align-items:center;gap:0.4rem;font-size:0.78rem;color:var(--text3);cursor:pointer;margin-bottom:1.5rem;transition:color 0.2s;background:none;border:none;font-family:'DM Sans',sans-serif;}.back-btn:hover{color:var(--purple-l);}
+/* Charts */
+.chart-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;margin-bottom:2rem;}@media(max-width:900px){.chart-grid{grid-template-columns:1fr;}}.chart-card{background:var(--bg-card);border:1px solid var(--border);border-radius:16px;padding:1.5rem;overflow:hidden;}.chart-card.full{grid-column:1/-1;}.chart-card h3{font-size:0.9rem;font-weight:600;margin-bottom:0.3rem;}.chart-card .chart-sub{font-size:0.72rem;color:var(--text3);margin-bottom:1.2rem;}.chart-canvas-wrap{position:relative;width:100%;height:220px;}.chart-canvas-wrap canvas{width:100%!important;height:100%!important;}.chart-card.tall .chart-canvas-wrap{height:280px;}
+.chart-legend{display:flex;flex-wrap:wrap;gap:0.8rem;margin-top:1rem;padding-top:0.8rem;border-top:1px solid var(--border);}.legend-item{display:flex;align-items:center;gap:0.4rem;font-size:0.7rem;color:var(--text3);}.legend-dot{width:8px;height:8px;border-radius:3px;flex-shrink:0;}
+/* Report tables */
+.report-tables{display:flex;flex-direction:column;gap:1.5rem;}.rtable-card{background:var(--bg-card);border:1px solid var(--border);border-radius:16px;overflow:hidden;}.rtable-header{padding:1.2rem 1.5rem;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);}.rtable-header h3{font-size:0.9rem;font-weight:600;display:flex;align-items:center;gap:0.5rem;}.rtable-header .rt-count{font-family:'JetBrains Mono',monospace;font-size:0.65rem;padding:0.1rem 0.4rem;border-radius:4px;}.rtable-header.risk{border-left:3px solid var(--red);}.rtable-header.risk h3{color:var(--red);}.rtable-header.risk .rt-count{background:var(--red-g);color:var(--red);}.rtable-header.success{border-left:3px solid var(--green);}.rtable-header.success h3{color:var(--green);}.rtable-header.success .rt-count{background:var(--green-g);color:var(--green);}.rtable-header.neutral{border-left:3px solid var(--text3);}.rtable-header.neutral h3{color:var(--text2);}.rtable-header.neutral .rt-count{background:var(--bg-surface);color:var(--text3);}
+.rtable{width:100%;border-collapse:collapse;}.rtable th{text-align:left;font-size:0.62rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--text4);padding:0.7rem 1.2rem;background:var(--bg-alt);border-bottom:1px solid var(--border);}.rtable td{padding:0.8rem 1.2rem;font-size:0.82rem;color:var(--text2);border-bottom:1px solid rgba(255,255,255,0.02);}.rtable tr:last-child td{border-bottom:none;}.rtable tr:hover td{background:var(--bg-hover);}
+.rt-sentiment{font-size:0.68rem;font-weight:600;padding:0.15rem 0.5rem;border-radius:4px;display:inline-flex;align-items:center;gap:0.3rem;}.rt-sentiment.pos{background:var(--green-g);color:var(--green);}.rt-sentiment.neg{background:var(--red-g);color:var(--red);}.rt-sentiment.neu{background:var(--amber-g);color:var(--amber);}
+.rt-action{padding:0.25rem 0.6rem;border-radius:5px;border:1px solid var(--border);background:var(--bg-surface);font-size:0.65rem;font-weight:600;color:var(--text2);cursor:pointer;font-family:'DM Sans',sans-serif;transition:all 0.2s;}.rt-action:hover{border-color:var(--purple);color:var(--purple-l);}.rt-action.cta{background:var(--grad);border-color:transparent;color:white;}.rt-action.cta:hover{box-shadow:0 2px 10px rgba(147,51,234,0.25);}
+
+/* ═══ MANAGEMENT PAGE ═══ */
+.mgmt-metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:0.6rem;margin-bottom:1.5rem;}
+@media(max-width:1000px){.mgmt-metrics{grid-template-columns:repeat(2,1fr);}}
+.mm-card{background:var(--bg-card);border:1px solid var(--border);border-radius:12px;padding:1rem 1.1rem;text-align:center;transition:all 0.3s;cursor:default;position:relative;overflow:hidden;}
+.mm-card:hover{border-color:var(--border-l);transform:translateY(-2px);box-shadow:0 8px 30px rgba(147,51,234,0.06);}
+.mm-card .mm-label{font-size:0.6rem;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-bottom:0.3rem;white-space:nowrap;}
+.mm-card .mm-score{font-family:'DM Serif Display',serif;font-size:2rem;line-height:1.1;}
+.mm-card .mm-delta{font-family:'JetBrains Mono',monospace;font-size:0.68rem;font-weight:600;margin-top:0.25rem;}.mm-delta.up{color:var(--green);}.mm-delta.down{color:var(--red);}
+.mm-card .mm-bar{height:4px;background:var(--bg-surface);border-radius:2px;margin-top:0.6rem;overflow:hidden;}.mm-card .mm-bar-fill{height:100%;border-radius:2px;transition:width 0.6s ease;}
+.mgmt-filters{display:flex;gap:0.5rem;flex-wrap:wrap;margin-bottom:1.5rem;align-items:center;}
+.mgmt-filter{padding:0.4rem 0.8rem;border-radius:8px;border:1px solid var(--border);background:var(--bg-card);font-size:0.72rem;font-weight:500;color:var(--text2);cursor:pointer;font-family:'DM Sans',sans-serif;transition:all 0.2s;appearance:none;outline:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 12 12'%3E%3Cpath fill='%236e5a8e' d='M6 8L1 3h10z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 0.6rem center;padding-right:1.8rem;}.mgmt-filter:hover,.mgmt-filter:focus{border-color:var(--border-l);color:var(--text);}.mgmt-filter option{background:var(--bg-card);color:var(--text);}
+.mgmt-filter-label{font-size:0.62rem;color:var(--text4);font-weight:600;letter-spacing:1px;text-transform:uppercase;}
+.mgmt-trend-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:2rem;}@media(max-width:900px){.mgmt-trend-grid{grid-template-columns:1fr;}}
+.mt-card{background:var(--bg-card);border:1px solid var(--border);border-radius:14px;padding:1.2rem;}.mt-card h4{font-size:0.82rem;font-weight:600;margin-bottom:0.15rem;}.mt-card .mt-sub{font-size:0.62rem;color:var(--text3);margin-bottom:0.6rem;display:flex;align-items:center;gap:0.5rem;}.mt-card .mt-sub .mt-val{font-family:'JetBrains Mono',monospace;font-weight:700;color:var(--purple-l);}.mt-canvas{width:100%;height:140px;position:relative;}.mt-canvas canvas{width:100%!important;height:100%!important;}
+/* EM Scorecard */
+.sc-wrap{background:var(--bg-card);border:1px solid var(--border);border-radius:16px;overflow:hidden;margin-bottom:2rem;}
+.sc-head{padding:1.2rem 1.5rem;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}.sc-head h3{font-size:0.95rem;font-weight:600;}
+.sc-table{width:100%;border-collapse:collapse;}.sc-table th{text-align:left;font-size:0.58rem;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--text4);padding:0.6rem 0.6rem;background:var(--bg-alt);border-bottom:1px solid var(--border);white-space:nowrap;}.sc-table td{padding:0.55rem 0.6rem;font-size:0.78rem;color:var(--text2);border-bottom:1px solid rgba(255,255,255,0.02);}.sc-table tr:hover td{background:var(--bg-hover);}
+.sc-name{font-weight:600;color:var(--text);white-space:nowrap;}.sc-calls{font-family:'JetBrains Mono',monospace;font-size:0.72rem;color:var(--text3);}
+.sc-bar{display:flex;align-items:center;gap:0.3rem;}.sc-bar-track{flex:1;height:10px;background:var(--bg-surface);border-radius:3px;overflow:hidden;min-width:40px;}.sc-bar-fill{height:100%;border-radius:3px;}.sc-bar-val{font-family:'JetBrains Mono',monospace;font-size:0.68rem;font-weight:600;min-width:24px;text-align:right;}
+/* Reviews table */
+.rv-wrap{background:var(--bg-card);border:1px solid var(--border);border-radius:16px;overflow:hidden;}
+.rv-head{padding:1.2rem 1.5rem;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0.5rem;}.rv-head h3{font-size:0.95rem;font-weight:600;}.rv-head .rv-pagination{font-family:'JetBrains Mono',monospace;font-size:0.68rem;color:var(--text3);}
+.rv-table{width:100%;border-collapse:collapse;}.rv-table th{text-align:left;font-size:0.55rem;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--text4);padding:0.5rem 0.5rem;background:var(--bg-alt);border-bottom:1px solid var(--border);white-space:nowrap;}.rv-table td{padding:0.45rem 0.5rem;font-size:0.75rem;color:var(--text2);border-bottom:1px solid rgba(255,255,255,0.02);white-space:nowrap;}.rv-table tr:hover td{background:var(--bg-hover);}
+.rv-bar{display:flex;height:12px;border-radius:3px;overflow:hidden;min-width:50px;}.rv-seg{height:100%;}
+.rv-score{font-family:'JetBrains Mono',monospace;font-size:0.7rem;font-weight:600;min-width:14px;}
+.rv-deliv{font-size:0.62rem;font-weight:600;padding:0.1rem 0.35rem;border-radius:3px;}.rv-deliv.yes{background:var(--green-g);color:var(--green);}.rv-deliv.no{background:var(--red-g);color:var(--red);}
+/* Pre-call intel */
+.pci-card{background:var(--bg-card);border:1px solid var(--border);border-radius:12px;padding:1rem 1.2rem;margin-bottom:0.6rem;display:grid;grid-template-columns:70px 1fr auto;gap:1rem;align-items:start;}
+.pci-time{font-family:'JetBrains Mono',monospace;font-size:0.82rem;font-weight:600;text-align:center;padding-top:0.1rem;}
+.pci-time .dur{font-size:0.58rem;color:var(--text4);font-weight:400;}
+.pci-body h4{font-size:0.85rem;font-weight:600;margin-bottom:0.3rem;}
+.pci-bullets{display:flex;flex-direction:column;gap:0.2rem;}
+.pci-bullet{font-size:0.72rem;color:var(--text2);display:flex;gap:0.4rem;line-height:1.5;}
+.pci-bullet .blt{flex-shrink:0;font-size:0.6rem;margin-top:0.15rem;}
+.pci-actions{display:flex;flex-direction:column;gap:0.4rem;align-self:center;}
+.pci-btn{font-size:0.65rem;padding:0.3rem 0.7rem;border-radius:6px;border:1px solid var(--border);background:transparent;color:var(--text2);cursor:pointer;white-space:nowrap;}.pci-btn:hover{border-color:var(--purple);color:var(--purple-l);}
+.pci-btn.cta{background:var(--grad);border:none;color:white;font-weight:600;}
+.pci-risk{border-left:3px solid var(--red);}
+/* Heatmap */
+.hm-cell{width:42px;height:32px;border-radius:4px;display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono',monospace;font-size:0.62rem;font-weight:600;color:rgba(255,255,255,0.9);}
+/* Capacity planner */
+.cp-grid{display:grid;grid-template-columns:80px repeat(4,1fr);gap:2px;font-size:0.7rem;}
+.cp-hdr{font-size:0.58rem;color:var(--text4);text-transform:uppercase;letter-spacing:0.5px;font-weight:600;padding:0.4rem 0.3rem;text-align:center;}
+.cp-name{font-weight:600;font-size:0.75rem;padding:0.5rem 0.3rem;display:flex;align-items:center;}
+.cp-cell{background:var(--bg-alt);border-radius:4px;padding:0.4rem;text-align:center;position:relative;}
+.cp-cell .cp-hrs{font-family:'JetBrains Mono',monospace;font-weight:600;font-size:0.78rem;}
+.cp-cell .cp-bar{height:4px;background:var(--bg-surface);border-radius:2px;margin-top:0.25rem;overflow:hidden;}
+.cp-cell .cp-fill{height:100%;border-radius:2px;}
+/* G2 funnel */
+.g2f-row{display:grid;grid-template-columns:140px 1fr 60px 60px 60px;align-items:center;gap:0.8rem;padding:0.6rem 0;border-bottom:1px solid rgba(255,255,255,0.02);}
+.g2f-row:last-child{border-bottom:none;}
+.g2f-bar{height:8px;background:var(--bg-surface);border-radius:4px;overflow:hidden;}
+.g2f-fill{height:100%;border-radius:4px;}
+/* Renewal mini */
+.ren-mini{display:flex;align-items:center;gap:0.8rem;padding:0.6rem 0.8rem;background:var(--bg-card);border:1px solid var(--border);border-radius:8px;margin-bottom:0.4rem;cursor:pointer;transition:all 0.2s;}
+.ren-mini:hover{border-color:var(--border-l);transform:translateX(3px);}
+/* Timeline */
+.tl-feed{position:relative;padding-left:28px;margin-top:0.5rem;}
+.tl-feed::before{content:'';position:absolute;left:8px;top:0;bottom:0;width:2px;background:var(--border);}
+.tl-item{position:relative;padding-bottom:1.2rem;}
+.tl-item:last-child{padding-bottom:0;}
+.tl-dot{position:absolute;left:-24px;top:2px;width:14px;height:14px;border-radius:50%;border:2px solid var(--border);background:var(--bg-card);z-index:1;}
+.tl-dot.meeting{background:var(--blue);border-color:var(--blue);}.tl-dot.milestone{background:var(--green);border-color:var(--green);}.tl-dot.artifact{background:var(--purple);border-color:var(--purple);}.tl-dot.risk{background:var(--red);border-color:var(--red);}
+.tl-date{font-family:'JetBrains Mono',monospace;font-size:0.62rem;color:var(--text4);margin-bottom:0.15rem;}
+.tl-label{font-size:0.82rem;font-weight:600;color:var(--text);}
+.tl-detail{font-size:0.75rem;color:var(--text3);margin-top:0.1rem;line-height:1.5;}
+.tl-type{font-size:0.55rem;font-weight:700;text-transform:uppercase;letter-spacing:1px;padding:0.1rem 0.35rem;border-radius:3px;display:inline-block;margin-bottom:0.2rem;}
+.tl-type.meeting{background:var(--blue-g);color:var(--blue);}.tl-type.milestone{background:var(--green-g);color:var(--green);}.tl-type.artifact{background:rgba(147,51,234,0.1);color:var(--purple-l);}.tl-type.risk{background:var(--red-g);color:var(--red);}
+/* Biz info */
+.biz-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:0.5rem;margin-bottom:0.5rem;}
+.biz-item{background:var(--bg-alt);border-radius:8px;padding:0.5rem 0.7rem;}
+.biz-item .bi-label{font-size:0.55rem;color:var(--text4);text-transform:uppercase;letter-spacing:0.8px;}
+.biz-item .bi-val{font-size:0.78rem;font-weight:600;color:var(--text);margin-top:0.1rem;}
+.driver-item{display:flex;gap:0.5rem;padding:0.4rem 0;font-size:0.8rem;color:var(--text2);line-height:1.5;}
+.driver-item::before{content:'▸';color:var(--purple-l);flex-shrink:0;margin-top:0.05rem;}
+.gtm-person{display:flex;align-items:center;gap:0.6rem;padding:0.4rem 0;border-bottom:1px solid rgba(255,255,255,0.02);}
+.gtm-person:last-child{border-bottom:none;}
+.gtm-role{font-size:0.65rem;color:var(--text4);min-width:90px;font-weight:600;text-transform:uppercase;letter-spacing:0.5px;}
+.gtm-name{font-size:0.8rem;color:var(--text2);}
+/* Responsive */
+@media(max-width:768px){.sidebar{position:fixed;left:0;top:0;transform:translateX(-100%);z-index:100;}.sidebar.open{transform:translateX(0);}.main-header{padding:1rem;}.content{padding:1rem;}.detail-panel{width:100%;}.stats-row{grid-template-columns:1fr 1fr;}.cust-grid{grid-template-columns:1fr;}.mgmt-metrics{grid-template-columns:1fr 1fr;}}
+.mobile-toggle{display:none;width:36px;height:36px;border-radius:8px;background:var(--bg-card);border:1px solid var(--border);align-items:center;justify-content:center;cursor:pointer;color:var(--text2);font-size:1.1rem;}@media(max-width:768px){.mobile-toggle{display:flex;}}
+</style>
+</head>
+<body>
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-brand"><h1>Lean Layer</h1><p>EM Command Center</p></div>
+  <div class="sidebar-user"><div class="sidebar-avatar">MR</div><div><div class="sidebar-uname">EM-01</div><div class="sidebar-urole">Engagement Manager</div></div></div>
+  <nav class="sidebar-nav">
+    <div class="nav-group-label">Workspace</div>
+    <div class="nav-item active" data-page="dashboard" onclick="showPage('dashboard',this)"><span class="nav-icon">📅</span> Daily Dashboard</div>
+    <div class="nav-item" data-page="customers" onclick="showPage('customers',this)"><span class="nav-icon">🏢</span> My Customers <span class="badge">3</span></div>
+    <div class="nav-group-label">Management</div>
+    <div class="nav-item" data-page="custanalytics" onclick="showPage('custanalytics',this)"><span class="nav-icon">📊</span> Customer Analytics</div>
+    <div class="nav-item" data-page="emperf" onclick="showPage('emperf',this)"><span class="nav-icon">🎯</span> EM Performance</div>
+    <div class="nav-group-label">Quick Actions</div>
+    <div class="nav-item" onclick="openGenModal('custom','','Custom Artifact')"><span class="nav-icon">⚡</span> Generate Artifact</div>
+    <div class="nav-group-label">Settings</div>
+    <div class="nav-item"><span class="nav-icon">🔔</span> Notifications</div>
+    <div class="nav-item"><span class="nav-icon">⚙️</span> Preferences</div>
+  </nav>
+  <div class="sidebar-footer">Lean Layer AI v3.0 · Powered by Claude</div>
+</aside>
+
+<div class="main" id="mainContent">
+  <header class="main-header">
+    <div style="display:flex;align-items:center;gap:0.8rem">
+      <div class="mobile-toggle" onclick="document.getElementById('sidebar').classList.toggle('open')">☰</div>
+      <h2 id="pageTitle">Daily Dashboard</h2>
+    </div>
+    <div class="date-badge"><span class="today-dot"></span> Saturday, Feb 14 2026</div>
+  </header>
+  <div class="content">
+
+    <!-- DASHBOARD -->
+    <div class="page active" id="page-dashboard">
+      <div class="stats-row">
+        <div class="stat-card"><div class="stat-label">Today's Meetings</div><div class="stat-value purple">6</div><div class="stat-sub">2 completed · 4 upcoming</div></div>
+        <div class="stat-card"><div class="stat-label">At Risk Accounts</div><div class="stat-value red">2</div><div class="stat-sub">Active escalations</div></div>
+        <div class="stat-card"><div class="stat-label">Pending Wraps</div><div class="stat-value amber">2</div><div class="stat-sub">Awaiting post-call summary</div></div>
+        <div class="stat-card"><div class="stat-label">Week Utilization</div><div class="stat-value green">87%</div><div class="stat-sub">34.8 / 40 billable hrs</div></div>
+      </div>
+      <div class="section-label">Completed Today <span class="count">2</span></div>
+      <div class="meetings-list" id="completedMeetings"></div>
+      <div class="section-label">⚡ Pre-Call Intelligence <span class="count">upcoming</span></div>
+      <div id="preCallBriefs" style="margin-bottom:2rem"></div>
+      <div class="section-label">🗓 Renewal Radar <span class="count">next 90 days</span></div>
+      <div id="dashRenewals" style="margin-bottom:2rem"></div>
+    </div>
+
+    <!-- CUSTOMERS -->
+    <div class="page" id="page-customers">
+      <div class="stats-row">
+        <div class="stat-card"><div class="stat-label">My Accounts</div><div class="stat-value purple">3</div><div class="stat-sub">Retainer · 2 Projects</div></div>
+        <div class="stat-card"><div class="stat-label">Monthly Hrs</div><div class="stat-value green">207.5</div><div class="stat-sub">Budget: 310 hrs</div></div>
+        <div class="stat-card"><div class="stat-label">Avg Pacing</div><div class="stat-value amber">63%</div><div class="stat-sub">1 over budget</div></div>
+        <div class="stat-card"><div class="stat-label">G2 Reviews</div><div class="stat-value" style="color:var(--amber)">2</div><div class="stat-sub">Target: 6 this quarter</div></div>
+      </div>
+      <div class="section-label">My Accounts <span class="count">3</span></div>
+      <div id="customerGrid"></div>
+    </div>
+
+    <!-- ═══ CUSTOMER ANALYTICS ═══ -->
+    <div class="page" id="page-custanalytics">
+      <div class="stats-row">
+        <div class="stat-card"><div class="stat-label">Book of Business</div><div class="stat-value purple">$54.7K</div><div class="stat-sub">Monthly recurring + project</div></div>
+        <div class="stat-card"><div class="stat-label">YoY Growth</div><div class="stat-value green">+34%</div><div class="stat-sub">vs. Feb 2025</div></div>
+        <div class="stat-card"><div class="stat-label">Avg Sentiment</div><div class="stat-value green">7.4</div><div class="stat-sub">Out of 10 across 8 accounts</div></div>
+        <div class="stat-card"><div class="stat-label">Revenue at Risk</div><div class="stat-value red">$73.5K</div><div class="stat-sub">2 at-risk accounts</div></div>
+        <div class="stat-card"><div class="stat-label">G2 Reviews</div><div class="stat-value" style="color:var(--amber)">11 / 20</div><div class="stat-sub">55% of quarterly target</div></div>
+      </div>
+
+      <!-- Portfolio Heat Map -->
+      <div class="section-label">🔥 Portfolio Heat Map <span class="count">EM × Account</span></div>
+      <div class="sc-wrap" style="margin-bottom:2rem">
+        <div style="overflow-x:auto"><table class="sc-table" id="heatmapTable"></table></div>
+      </div>
+
+      <!-- Revenue at Risk -->
+      <div class="section-label">💰 Revenue at Risk <span class="count">exposure report</span></div>
+      <div id="revenueRisk" style="margin-bottom:2rem"></div>
+
+      <!-- Renewal Pipeline -->
+      <div class="section-label">🗓 Renewal Pipeline <span class="count">all accounts</span></div>
+      <div id="renewalPipeline" style="margin-bottom:2rem"></div>
+
+      <!-- Charts -->
+      <div class="chart-grid">
+        <div class="chart-card tall full"><h3>Book of Business Evolution</h3><div class="chart-sub">Monthly managed revenue by customer ($/mo)</div><div class="chart-canvas-wrap" style="height:300px"><canvas id="chartBoB"></canvas></div><div class="chart-legend" id="bobLegend"></div></div>
+        <div class="chart-card tall"><h3>Customer Sentiment Over Time</h3><div class="chart-sub">Avg call sentiment score (1–10)</div><div class="chart-canvas-wrap"><canvas id="chartSentiment"></canvas></div><div class="chart-legend" id="sentLegend"></div></div>
+        <div class="chart-card tall"><h3>Budget Pacing by Account</h3><div class="chart-sub">% budget consumed — red = 100%</div><div class="chart-canvas-wrap"><canvas id="chartBudget"></canvas></div></div>
+      </div>
+
+      <!-- G2 Campaign Dashboard -->
+      <div class="section-label">⭐ G2 Review Campaign <span class="count">Q1 2026</span></div>
+      <div id="g2Campaign" style="margin-bottom:2rem"></div>
+
+      <!-- Customer Scorecard -->
+      <div class="section-label">Customer Scorecard <span class="count">all accounts</span></div>
+      <div class="sc-wrap" style="margin-bottom:2rem">
+        <div class="sc-head"><h3>📊 Account Health Matrix</h3><span style="font-size:0.68rem;color:var(--text3)">Sorted by sentiment · All EMs</span></div>
+        <div style="overflow-x:auto"><table class="sc-table" id="custScoreTable"></table></div>
+      </div>
+
+      <!-- Classification -->
+      <div class="section-label">Account Classification <span class="count">3 tiers</span></div>
+      <div class="report-tables" id="reportTables"></div>
+    </div>
+
+    <!-- ═══ EM PERFORMANCE ═══ -->
+    <div class="page" id="page-emperf">
+      <div class="stats-row">
+        <div class="stat-card"><div class="stat-label">Total Reviews</div><div class="stat-value purple">211</div><div class="stat-sub">Last 30 days</div></div>
+        <div class="stat-card"><div class="stat-label">Overall Rating</div><div class="stat-value green">3.97</div><div class="stat-sub">↑ 0.47 vs prev 30 days</div></div>
+        <div class="stat-card"><div class="stat-label">Top Metric</div><div class="stat-value" style="color:var(--green)">Vibes</div><div class="stat-sub">3.92 · ↑ 0.75 biggest gain</div></div>
+        <div class="stat-card"><div class="stat-label">Needs Work</div><div class="stat-value" style="color:var(--amber)">Agenda</div><div class="stat-sub">3.49 · Lowest avg score</div></div>
+        <div class="stat-card"><div class="stat-label">Active EMs</div><div class="stat-value purple">4</div><div class="stat-sub">211 calls reviewed</div></div>
+        <div class="stat-card"><div class="stat-label">Declining</div><div class="stat-value red">Actions</div><div class="stat-sub">3.54 · ↓ 0.13 only declining</div></div>
+      </div>
+
+      <!-- Filters -->
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;flex-wrap:wrap;gap:0.5rem">
+        <div class="section-label" style="margin:0">Call Review Metrics · Last 30 Days vs Previous 30 Days</div>
+        <div class="mgmt-filters">
+          <select class="mgmt-filter"><option>All Recordings</option><option>Internal Only</option><option>External Only</option></select>
+          <select class="mgmt-filter"><option>All EMs</option><option>EM-01</option><option>EM-02</option><option>EM-03</option><option>EM-04</option></select>
+          <select class="mgmt-filter"><option>Last 30 Days</option><option>Last 60 Days</option><option>Last 90 Days</option><option>All Time</option></select>
+        </div>
+      </div>
+      <div class="mgmt-metrics" id="mgmtMetrics"></div>
+
+      <!-- Trend charts -->
+      <div class="section-label">Metric Trends · 9-Month View <span class="count">Max 5.0</span></div>
+      <div class="mgmt-trend-grid" id="mgmtTrends"></div>
+
+      <!-- EM Scorecard -->
+      <div class="sc-wrap" style="margin-bottom:2rem">
+        <div class="sc-head"><h3>🎯 EM Scorecard</h3><span style="font-size:0.68rem;color:var(--text3)">Avg across all reviewed calls · Last 30 days</span></div>
+        <div style="overflow-x:auto"><table class="sc-table" id="scTable"></table></div>
+      </div>
+
+      <!-- Capacity Planner -->
+      <div class="section-label">📋 Capacity Planner <span class="count">weekly view</span></div>
+      <div id="capacityPlanner" style="margin-bottom:2rem"></div>
+
+      <!-- EM Workload -->
+      <div class="section-label">EM Workload <span class="count">current month</span></div>
+      <div id="emWorkload" style="margin-bottom:2rem"></div>
+
+      <!-- Coaching -->
+      <div class="section-label">🧠 Coaching Insights</div>
+      <div id="coachingInsights" style="margin-bottom:2rem"></div>
+
+      <!-- Reviews table -->
+      <div class="rv-wrap">
+        <div class="rv-head"><h3>📋 Individual Call Reviews</h3><span class="rv-pagination" id="rvPag">1 – 25 / 211</span></div>
+        <div style="overflow-x:auto"><table class="rv-table" id="rvTable"></table></div>
+      </div>
+    </div>
+
+    <!-- CUSTOMER DETAIL -->
+    <div class="page" id="page-custdetail"></div>
+  </div>
+</div>
+
+<!-- Panels -->
+<div class="detail-overlay" id="detailOverlay" onclick="if(event.target===this)closeDetail()"><div class="detail-panel"><div class="dp-header"><div><h3 id="dpTitle"></h3><div class="dp-meta" id="dpMeta"></div></div><div class="dp-close" onclick="closeDetail()">✕</div></div><div class="dp-body" id="dpBody"></div><div class="dp-actions" id="dpActions"></div></div></div>
+<div class="gen-overlay" id="genOverlay" onclick="if(event.target===this)closeGen()"><div class="gen-modal"><div class="gm-header"><h3 id="gmTitle">Generate</h3><div class="dp-close" onclick="closeGen()">✕</div></div><div class="gm-body"><div class="gm-step active" id="genStep1"><div id="genInputArea"></div><button class="gm-submit" onclick="startGeneration()">⚡ Generate with Claude</button></div><div class="gm-step" id="genStep2"><div class="gm-loading"><div class="spinner"></div><h4>Generating artifact…</h4><p>Claude is analyzing your data sources</p><div class="progress-steps" id="progSteps"></div></div></div><div class="gm-step" id="genStep3"><div class="gm-output"><div class="gm-output-header"><span style="font-size:0.82rem;font-weight:600" id="outputTitle">Artifact</span><span class="ai-badge">✦ Powered by Claude</span></div><div class="gm-output-body" id="outputBody"></div></div><div class="gm-refine"><input type="text" placeholder="Refine: e.g. make it more urgent, add budget numbers, shorten section 3…" id="refineInput" onkeydown="if(event.key==='Enter')refineOutput()"><button onclick="refineOutput()">Refine ⚡</button></div></div></div></div></div>
+
+<script>
+// ═══════════════════════════════════════
+// DATA (all anonymized)
+// ═══════════════════════════════════════
+const MEETINGS=[
+  {id:1,time:'8:30 AM',duration:'45m',title:'Customer A — Weekly Check-in',client:'Customer A',clientId:'a',contract:'Retainer',type:'checkin',tags:['checkin','retainer'],completed:true,atRisk:false,attendees:[{name:'Contact A1',role:'VP Operations',color:'#9333ea'},{name:'EM-01',role:'Engagement Manager',color:'#c026d3'},{name:'Analyst-01',role:'BI Analyst',color:'#22c55e'}],brief:'Weekly sync on dashboard adoption and Q1 planning. VP mentioned exec team wants ROI quantification by end of February. Asana: 3 overdue tasks in Data Pipeline. Harvest: 22.5/30 hrs.',lastTranscript:'VP satisfied with pipeline dashboard but CFO wants cost-per-lead metric. Analyst committed to 48hr turnaround.',escalation:null},
+  {id:2,time:'10:00 AM',duration:'60m',title:'Customer B — Escalation Review',client:'Customer B',clientId:'b',contract:'Project',type:'escalation',tags:['escalation','project'],completed:true,atRisk:true,attendees:[{name:'Contact B1',role:'CTO',color:'#ef4444'},{name:'Contact B2',role:'Dir. Analytics',color:'#f59e0b'},{name:'EM-01',role:'Engagement Manager',color:'#c026d3'},{name:'Practice Lead',role:'Practice Lead',color:'#9333ea'}],brief:'Escalation — data migration delays pushed launch by 3 weeks. CTO frustrated. Renewal in 18 days. Project at 115% budget.',lastTranscript:'CTO: "losing confidence in the timeline." Dir. flagged internal IT bandwidth constraints.',escalation:'Data migration 3 weeks delayed. CTO frustrated. Renewal in 18 days.'},
+  {id:3,time:'1:00 PM',duration:'30m',title:'Customer C — Onboarding Kickoff',client:'Customer C',clientId:'c',contract:'Project',type:'kickoff',tags:['kickoff','project'],completed:false,atRisk:false,attendees:[{name:'Contact C1',role:'Head of RevOps',color:'#06b6d4'},{name:'EM-01',role:'Engagement Manager',color:'#c026d3'},{name:'Analyst-02',role:'Jr. Analyst',color:'#a78bfa'}],brief:'New client kickoff — $45K project. Key deliverables: CRM audit, pipeline dashboard, forecasting model.',lastTranscript:null,escalation:null},
+  {id:4,time:'2:30 PM',duration:'45m',title:'Customer D — QBR Preparation',client:'Customer D',clientId:'d',contract:'Retainer',type:'qbr',tags:['qbr','retainer'],completed:false,atRisk:false,attendees:[{name:'Contact D1',role:'COO',color:'#3b82f6'},{name:'Contact D2',role:'Ops Manager',color:'#22c55e'},{name:'EM-01',role:'Engagement Manager',color:'#c026d3'}],brief:'Pre-QBR alignment. Formal QBR Feb 21. ARR growth 18% YoY but pipeline coverage below 3×.',lastTranscript:'Contact D2 evaluating competitor — risk. COO asked about capacity for Phase 2.',escalation:null},
+  {id:5,time:'3:45 PM',duration:'30m',title:'Customer E — Sprint Review',client:'Customer E',clientId:'e',contract:'Retainer',type:'checkin',tags:['checkin','retainer'],completed:false,atRisk:true,attendees:[{name:'Contact E1',role:'VP Sales',color:'#f59e0b'},{name:'EM-01',role:'Engagement Manager',color:'#c026d3'}],brief:'Sprint review. VP unresponsive to last 2 emails. Schema not approved for 10 days. Churn signal.',lastTranscript:'VP: "might need to pause the engagement" — budget reallocation.',escalation:'Client unresponsive 10 days. Potential pause.'},
+  {id:6,time:'4:30 PM',duration:'30m',title:'Internal — Strategy Sync',client:'Internal',clientId:null,contract:null,type:'internal',tags:['internal'],completed:false,atRisk:false,attendees:[{name:'EM-01',role:'EM',color:'#c026d3'},{name:'Practice Lead',role:'Lead',color:'#9333ea'},{name:'Analyst-01',role:'Analyst',color:'#22c55e'}],brief:'Weekly sync: Customer B debrief, Customer C resourcing, pipeline review.',lastTranscript:null,escalation:null}
+];
+
+const CUSTOMERS=[
+  {id:'a',name:'Customer A',em:'EM-01',health:'healthy',contract:'Retainer',contractValue:'$8,500/mo',hoursUsed:22.5,hoursBudget:30,pacing:75,renewalDate:'Jun 15, 2026',nextMbr:'Mar 1, 2026',emSince:'Aug 2025',keyContact:'Contact A1, VP Ops',tags:['retainer','bi','dashboards'],projects:['Dashboard Optimization','Q1 Exec Reporting'],risk:null,sentiment:8.2,sentTrend:'up',tier:'success',
+    biz:{industry:'B2B SaaS',segment:'Mid-Market',arr:'$12M ARR',headcount:'~180',hq:'Austin, TX',founded:'2019'},
+    drivers:['Scaling pipeline visibility for board reporting','Reducing manual CRM data entry by 60%','CFO pushing for cost-per-lead attribution across channels'],
+    market:'Mid-market B2B SaaS selling to HR teams. Competitive with 3 funded players. Growing 45% YoY, entering enterprise segment.',
+    gtmMotion:'Product-led growth with sales-assist. Free trial → SDR qualification → AE close. Avg deal cycle 42 days.',
+    gtmTeam:[{role:'VP Sales',name:'Contact A4'},{role:'VP Marketing',name:'Contact A5'},{role:'RevOps Lead',name:'Contact A1'},{role:'SDR Manager',name:'Contact A6'},{role:'3 AEs + 4 SDRs',name:''}],
+    timeline:[
+      {date:'Feb 14, 2026',type:'meeting',label:'Weekly Check-in',detail:'Dashboard adoption 68%. CFO wants cost-per-lead.'},
+      {date:'Feb 10, 2026',type:'milestone',label:'Dashboard v2 Launched',detail:'34 of 50 users active within 4 days.'},
+      {date:'Feb 7, 2026',type:'meeting',label:'Weekly Check-in',detail:'Reviewed pipeline coverage. VP satisfied.'},
+      {date:'Jan 28, 2026',type:'artifact',label:'Q4 ROI Report Delivered',detail:'Showed 3.2× ROI. VP shared with CEO.'},
+      {date:'Jan 15, 2026',type:'meeting',label:'Monthly Business Review',detail:'Strong engagement. Discussed Q1 roadmap.'},
+      {date:'Dec 18, 2025',type:'risk',label:'3 Overdue Tasks Flagged',detail:'API connector, schema, tests — addressed in Jan sprint.'},
+      {date:'Nov 20, 2025',type:'milestone',label:'Dashboard v1 Go-Live',detail:'Initial launch with 12 reports.'},
+      {date:'Aug 12, 2025',type:'milestone',label:'Engagement Started',detail:'SOW signed. Kickoff with VP Ops.'}
+    ],
+    g2:{count:2,people:[{name:'Contact A1',role:'VP Operations',sentiment:'pos',color:'#9333ea',reviewed:true},{name:'Contact A2',role:'BI Manager',sentiment:'pos',color:'#22c55e',reviewed:true},{name:'Contact A3',role:'Data Analyst',sentiment:'pos',color:'#3b82f6',reviewed:false}]}},
+  {id:'b',name:'Customer B',em:'EM-01',health:'at-risk',contract:'Project',contractValue:'$67,000',hoursUsed:185,hoursBudget:160,pacing:115,renewalDate:'Mar 4, 2026',nextMbr:'Feb 21, 2026',emSince:'Sep 2025',keyContact:'Contact B1, CTO',tags:['project','data-migration','escalation'],projects:['Platform Migration','Data Layer'],risk:'Migration delayed 3wks. Over budget. Renewal 18d.',sentiment:4.1,sentTrend:'down',tier:'risk',
+    biz:{industry:'Healthcare Tech',segment:'Enterprise',arr:'$85M ARR',headcount:'~1,200',hq:'Boston, MA',founded:'2014'},
+    drivers:['HIPAA-compliant BI platform replacing legacy Cognos','Board mandate: unified analytics by Q2 2026','IT bandwidth bottleneck delaying API integrations'],
+    market:'Enterprise healthcare analytics. Regulated market with strict compliance. 3-year EHR integration cycle. Selling to hospital networks.',
+    gtmMotion:'Enterprise field sales. 6-12 month cycles. RFP-driven. Heavy procurement. Avg deal $500K+.',
+    gtmTeam:[{role:'CTO',name:'Contact B1'},{role:'Dir. Analytics',name:'Contact B2'},{role:'VP Sales',name:'Contact B4'},{role:'CISO',name:'Contact B5'},{role:'10 Sales reps + 3 SE',name:''}],
+    timeline:[
+      {date:'Feb 14, 2026',type:'meeting',label:'Escalation Review',detail:'CTO "losing confidence." Practice Lead proposed parallel workstreams.'},
+      {date:'Feb 12, 2026',type:'risk',label:'Budget Overrun Alert',detail:'185/160 hrs = 115%. $8.2K overrun.'},
+      {date:'Feb 7, 2026',type:'meeting',label:'Status Update',detail:'IT confirmed API blocker is on their side. No resolution ETA.'},
+      {date:'Jan 24, 2026',type:'risk',label:'Migration Delay — 3 Weeks',detail:'Data migration pushed. CTO frustrated.'},
+      {date:'Jan 10, 2026',type:'meeting',label:'Sprint Review',detail:'Phase 1 data layer delivered. Phase 2 blocked.'},
+      {date:'Dec 15, 2025',type:'milestone',label:'HIPAA Security Audit Passed',detail:'Zero findings. Client impressed.'},
+      {date:'Nov 1, 2025',type:'artifact',label:'Architecture Doc Delivered',detail:'Full platform migration blueprint.'},
+      {date:'Sep 8, 2025',type:'milestone',label:'Project Kickoff',detail:'$67K SOW. 6-month timeline.'}
+    ],
+    g2:{count:0,people:[{name:'Contact B1',role:'CTO',sentiment:'neg',color:'#ef4444',reviewed:false},{name:'Contact B2',role:'Dir. Analytics',sentiment:'neu',color:'#f59e0b',reviewed:false},{name:'Contact B3',role:'Engineer',sentiment:'neu',color:'#06b6d4',reviewed:false}]}},
+  {id:'c',name:'Customer C',em:'EM-01',health:'healthy',contract:'Project',contractValue:'$45,000',hoursUsed:0,hoursBudget:120,pacing:0,renewalDate:'N/A',nextMbr:'Mar 15, 2026',emSince:'Feb 2026',keyContact:'Contact C1, Head RevOps',tags:['project','new-client','revops'],projects:['CRM Audit','Pipeline Dashboard'],risk:null,sentiment:7.5,sentTrend:'flat',tier:'neutral',
+    biz:{industry:'Deep Tech / AI',segment:'Series B Startup',arr:'$4.2M ARR',headcount:'~65',hq:'San Francisco, CA',founded:'2022'},
+    drivers:['CRM data is unreliable — no single source of truth','Need pipeline dashboard before Series C fundraise in Q3','RevOps team of 1 managing everything manually'],
+    market:'AI infrastructure for autonomous vehicles. High-growth, pre-profitability. Selling to automotive OEMs and mobility companies.',
+    gtmMotion:'Founder-led sales transitioning to sales team. Inbound-heavy from conference talks and publications. Avg deal $200K.',
+    gtmTeam:[{role:'Head RevOps',name:'Contact C1'},{role:'CEO (closes deals)',name:'Contact C3'},{role:'Sales Ops',name:'Contact C2'},{role:'2 AEs (new hires)',name:''}],
+    timeline:[
+      {date:'Feb 14, 2026',type:'meeting',label:'Onboarding Kickoff',detail:'SOW walkthrough. CRM audit starts Monday.'},
+      {date:'Feb 10, 2026',type:'milestone',label:'SOW Signed',detail:'$45K project. 120-hour budget.'},
+      {date:'Feb 3, 2026',type:'artifact',label:'Proposal Delivered',detail:'CRM audit + pipeline dashboard scope.'},
+      {date:'Jan 22, 2026',type:'meeting',label:'Discovery Call',detail:'Head of RevOps outlined pain points. Strong fit.'}
+    ],
+    g2:{count:0,people:[{name:'Contact C1',role:'Head RevOps',sentiment:'pos',color:'#06b6d4',reviewed:false},{name:'Contact C2',role:'Sales Ops',sentiment:'neu',color:'#a78bfa',reviewed:false}]}},
+  {id:'d',name:'Customer D',em:'EM-02',health:'healthy',contract:'Retainer',contractValue:'$12,000/mo',hoursUsed:28,hoursBudget:40,pacing:70,renewalDate:'Sep 30, 2026',nextMbr:'Feb 21, 2026',emSince:'Apr 2025',keyContact:'Contact D1, COO',tags:['retainer','expansion'],projects:['Analytics Suite','Forecasting v2'],risk:null,sentiment:8.9,sentTrend:'up',tier:'success',
+    biz:{industry:'Financial Services',segment:'Mid-Market',arr:'$28M ARR',headcount:'~320',hq:'New York, NY',founded:'2017'},
+    drivers:['Revenue forecasting accuracy for board','Expansion into marketing analytics'],
+    market:'Fintech lending platform. Regulated market. Growing via partnerships.',
+    gtmMotion:'Outbound enterprise sales. 90-day cycles. Partner-channel heavy.',
+    gtmTeam:[{role:'COO',name:'Contact D1'},{role:'Ops Manager',name:'Contact D2'},{role:'VP Sales',name:'Contact D5'}],
+    timeline:[{date:'Feb 14, 2026',type:'meeting',label:'QBR Prep',detail:'Aligned on narrative for formal QBR Feb 21.'}],
+    g2:{count:3,people:[{name:'Contact D1',role:'COO',sentiment:'pos',color:'#3b82f6',reviewed:true},{name:'Contact D2',role:'Ops Manager',sentiment:'pos',color:'#22c55e',reviewed:true},{name:'Contact D3',role:'Finance Lead',sentiment:'pos',color:'#9333ea',reviewed:true},{name:'Contact D4',role:'Data Analyst',sentiment:'pos',color:'#c026d3',reviewed:false}]}},
+  {id:'e',name:'Customer E',em:'EM-02',health:'at-risk',contract:'Retainer',contractValue:'$6,500/mo',hoursUsed:8,hoursBudget:20,pacing:40,renewalDate:'May 1, 2026',nextMbr:'Mar 5, 2026',emSince:'Nov 2025',keyContact:'Contact E1, VP Sales',tags:['retainer','churn-risk'],projects:['Attribution Model','Sales Dashboard'],risk:'Unresponsive 10 days. Potential pause.',sentiment:3.8,sentTrend:'down',tier:'risk',
+    biz:{industry:'Retail / eCommerce',segment:'SMB',arr:'$3.5M ARR',headcount:'~45',hq:'Portland, OR',founded:'2020'},
+    drivers:['Marketing attribution across paid channels','Budget constraints — potential reallocation'],
+    market:'DTC ecommerce. Highly seasonal. Heavy reliance on paid social.',
+    gtmMotion:'Self-serve + paid acquisition. Low ACV, high volume.',
+    gtmTeam:[{role:'VP Sales',name:'Contact E1'},{role:'Marketing Dir.',name:'Contact E2'}],
+    timeline:[{date:'Feb 5, 2026',type:'risk',label:'VP unresponsive',detail:'Last 2 emails unanswered. Schema approval blocked 10d.'}],
+    g2:{count:0,people:[{name:'Contact E1',role:'VP Sales',sentiment:'neg',color:'#f59e0b',reviewed:false},{name:'Contact E2',role:'Marketing Dir.',sentiment:'neu',color:'#ef4444',reviewed:false}]}},
+  {id:'f',name:'Customer F',em:'EM-02',health:'healthy',contract:'Retainer',contractValue:'$9,200/mo',hoursUsed:24,hoursBudget:28,pacing:86,renewalDate:'Aug 15, 2026',nextMbr:'Mar 8, 2026',emSince:'Jun 2025',keyContact:'Contact F1, VP CS',tags:['retainer','cs-ops'],projects:['Health Score Model','Churn Prediction'],risk:null,sentiment:8.5,sentTrend:'up',tier:'success',
+    biz:{industry:'SaaS / Customer Success',segment:'Mid-Market',arr:'$18M ARR',headcount:'~200',hq:'Denver, CO',founded:'2018'},
+    drivers:['Predictive churn model for CS team','Customer health scoring automation'],
+    market:'CS platform for SaaS companies. Product-led growth.',
+    gtmMotion:'PLG with expansion sales. Free tier → enterprise. 30-day cycle.',
+    gtmTeam:[{role:'VP CS',name:'Contact F1'},{role:'CS Manager',name:'Contact F2'},{role:'Ops Analyst',name:'Contact F3'}],
+    timeline:[{date:'Feb 10, 2026',type:'milestone',label:'Health Score v2 shipped',detail:'Now covers 95% of accounts.'}],
+    g2:{count:3,people:[{name:'Contact F1',role:'VP CS',sentiment:'pos',color:'#22c55e',reviewed:true},{name:'Contact F2',role:'CS Manager',sentiment:'pos',color:'#3b82f6',reviewed:true},{name:'Contact F3',role:'Ops Analyst',sentiment:'pos',color:'#9333ea',reviewed:true}]}},
+  {id:'g',name:'Customer G',em:'EM-03',health:'watch',contract:'Project',contractValue:'$38,000',hoursUsed:62,hoursBudget:80,pacing:78,renewalDate:'N/A',nextMbr:'Feb 28, 2026',emSince:'Dec 2025',keyContact:'Contact G1, Dir. Ops',tags:['project','supply-chain'],projects:['Supply Chain Dashboard','KPI Framework'],risk:null,sentiment:6.2,sentTrend:'flat',tier:'neutral',
+    biz:{industry:'Logistics',segment:'Mid-Market',arr:'$22M revenue',headcount:'~350',hq:'Chicago, IL',founded:'2015'},
+    drivers:['Supply chain visibility post-disruption','KPI standardization across 4 warehouses'],
+    market:'3PL logistics. Operates 4 regional hubs. B2B clients in manufacturing.',
+    gtmMotion:'Field sales + account management. Long-term contracts.',
+    gtmTeam:[{role:'Dir. Ops',name:'Contact G1'},{role:'Logistics Mgr',name:'Contact G2'}],
+    timeline:[{date:'Jan 15, 2026',type:'milestone',label:'KPI Framework Draft',detail:'Delivered 14-KPI framework for review.'}],
+    g2:{count:1,people:[{name:'Contact G1',role:'Dir. Ops',sentiment:'neu',color:'#f59e0b',reviewed:true},{name:'Contact G2',role:'Logistics Mgr',sentiment:'neu',color:'#06b6d4',reviewed:false}]}},
+  {id:'h',name:'Customer H',em:'EM-03',health:'healthy',contract:'Retainer',contractValue:'$5,800/mo',hoursUsed:15,hoursBudget:18,pacing:83,renewalDate:'Jul 20, 2026',nextMbr:'Mar 12, 2026',emSince:'Oct 2025',keyContact:'Contact H1, Provost',tags:['retainer','education'],projects:['Enrollment Analytics','Faculty Dashboard'],risk:null,sentiment:7.8,sentTrend:'up',tier:'success',
+    biz:{industry:'Higher Education',segment:'University',arr:'N/A (Budget)',headcount:'~2,000 faculty',hq:'Philadelphia, PA',founded:'1891'},
+    drivers:['Enrollment funnel analytics for admissions','Faculty performance dashboard for provost office'],
+    market:'Private mid-size university. 8,000 students. Competing for enrollment against 5 regional peers.',
+    gtmMotion:'N/A — institutional. Budget cycle is annual (July fiscal year).',
+    gtmTeam:[{role:'Provost',name:'Contact H1'},{role:'Admissions Dir.',name:'Contact H2'},{role:'IR Analyst',name:'Contact H3'}],
+    timeline:[{date:'Feb 1, 2026',type:'artifact',label:'Enrollment Funnel Report',detail:'Showed 12% drop in application-to-admit rate.'}],
+    g2:{count:2,people:[{name:'Contact H1',role:'Provost',sentiment:'pos',color:'#a78bfa',reviewed:true},{name:'Contact H2',role:'Admissions Dir.',sentiment:'pos',color:'#22c55e',reviewed:true},{name:'Contact H3',role:'IR Analyst',sentiment:'pos',color:'#c026d3',reviewed:false}]}}
+];
+
+const BOB_MONTHS=['Sep','Oct','Nov','Dec','Jan','Feb'];
+const BOB_DATA={'Customer A':[8500,8500,8500,8500,8500,8500],'Customer D':[12000,12000,12000,12000,12000,12000],'Customer F':[9200,9200,9200,9200,9200,9200],'Customer E':[6500,6500,6500,6500,6500,6500],'Customer H':[5800,5800,5800,5800,5800,5800],'Customer B':[0,0,11200,11200,11200,11200],'Customer G':[0,0,0,6300,6300,6300],'Customer C':[0,0,0,0,0,7500]};
+const BOB_COLORS=['#9333ea','#3b82f6','#22c55e','#f59e0b','#a78bfa','#ef4444','#06b6d4','#c026d3'];
+const SENT_MONTHS=['Sep','Oct','Nov','Dec','Jan','Feb'];
+const SENT_DATA={'Cust A':[7.0,7.2,7.5,7.8,8.0,8.2],'Cust B':[7.5,6.8,6.0,5.5,4.8,4.1],'Cust D':[8.0,8.2,8.4,8.5,8.7,8.9],'Cust E':[6.5,6.0,5.5,5.0,4.2,3.8],'Cust F':[7.8,8.0,8.1,8.2,8.4,8.5],'Cust G':[0,0,0,6.5,6.3,6.2],'Cust H':[7.0,7.2,7.3,7.5,7.6,7.8],'Cust C':[0,0,0,0,0,7.5]};
+const SENT_COLORS=['#9333ea','#ef4444','#3b82f6','#f59e0b','#22c55e','#06b6d4','#a78bfa','#c026d3'];
+
+// ═══ MANAGEMENT DATA ═══
+const MGMT_METRICS=[
+  {label:'Overall Rating',score:3.97,delta:0.47,max:5},
+  {label:'Agenda Setting',score:3.49,delta:0.49,max:5},
+  {label:'Vibes',score:3.92,delta:0.75,max:5},
+  {label:'Fwd Momentum',score:3.65,delta:0.15,max:5},
+  {label:'Questions',score:3.86,delta:0.36,max:5},
+  {label:'Data Orientation',score:3.74,delta:0.24,max:5},
+  {label:'Examples',score:3.67,delta:0.07,max:5},
+  {label:'Actions',score:3.54,delta:-0.13,max:5}
+];
+const TREND_MONTHS=['Jun','Jul','Aug','Sep','Oct','Nov','Dec','Jan','Feb'];
+const TREND_DATA={
+  'Data Orientation':[1.87,2.69,2.91,2.91,2.50,2.40,3.17,3.39,3.95],
+  'Use of Examples':[2.26,2.69,2.91,2.91,2.68,2.80,3.25,3.25,3.78],
+  'Action Items':[1.86,2.20,3.00,3.00,2.61,3.60,3.63,3.37,3.71],
+  'Vibes':[2.42,3.37,3.37,3.61,3.42,3.04,3.40,3.50,3.96]
+};
+const EM_SCORES=[
+  {name:'EM-01',calls:68,overall:4.21,agenda:3.82,vibes:4.35,momentum:3.91,questions:4.10,data:4.05,examples:3.88,actions:3.74},
+  {name:'EM-02',calls:52,overall:3.87,agenda:3.44,vibes:3.78,momentum:3.52,questions:3.91,data:3.65,examples:3.71,actions:3.60},
+  {name:'EM-03',calls:47,overall:3.94,agenda:3.58,vibes:4.02,momentum:3.68,questions:3.82,data:3.78,examples:3.55,actions:3.48},
+  {name:'EM-04',calls:44,overall:3.62,agenda:3.12,vibes:3.45,momentum:3.38,questions:3.52,data:3.28,examples:3.42,actions:3.21}
+];
+// Generate review rows
+function genReviews(){
+  const ems=['EM-01','EM-02','EM-03','EM-04'];const custs=['Customer A','Customer B','Customer C','Customer D','Customer E','Customer F','Customer G','Customer H'];
+  const rows=[];const dates=['Feb 14, 2026','Feb 13, 2026','Feb 13, 2026','Feb 13, 2026','Feb 12, 2026','Feb 12, 2026','Feb 11, 2026','Feb 11, 2026','Feb 10, 2026','Feb 10, 2026','Feb 09, 2026','Feb 09, 2026','Feb 08, 2026','Feb 08, 2026','Feb 07, 2026','Feb 07, 2026','Feb 06, 2026','Feb 06, 2026','Feb 05, 2026','Feb 05, 2026','Feb 04, 2026','Feb 04, 2026','Feb 03, 2026','Feb 03, 2026','Feb 02, 2026'];
+  for(let i=0;i<25;i++){
+    const r={date:dates[i],em:ems[i%4],reviewer:'reviewer-'+(100+i),customer:custs[Math.floor(Math.random()*custs.length)],deliv:Math.random()>0.1,
+      overall:Math.round((3+Math.random()*2)*10)/10,agenda:Math.round((2.5+Math.random()*2.5)*10)/10,vibes:Math.round((3+Math.random()*2)*10)/10,
+      momentum:Math.round((2.5+Math.random()*2.5)*10)/10,questions:Math.round((3+Math.random()*2)*10)/10,data:Math.round((2.5+Math.random()*2.5)*10)/10,
+      examples:Math.round((2.5+Math.random()*2.5)*10)/10,actions:Math.round((2.5+Math.random()*2.5)*10)/10};
+    r.overall=Math.min(r.overall,5);r.agenda=Math.min(r.agenda,5);r.vibes=Math.min(r.vibes,5);r.momentum=Math.min(r.momentum,5);r.questions=Math.min(r.questions,5);r.data=Math.min(r.data,5);r.examples=Math.min(r.examples,5);r.actions=Math.min(r.actions,5);
+    rows.push(r);
+  }
+  return rows;
+}
+const REVIEWS=genReviews();
+
+// ═══ AI GENERATION SYSTEM ═══
+let conversationHistory=[];
+
+function buildContext(clientId,type){
+  const c=clientId?CUSTOMERS.find(x=>x.id===clientId):null;
+  const m=clientId?MEETINGS.filter(x=>x.clientId===clientId):[];
+  let ctx='You are an AI assistant for Lean Layer, a RevOps consulting firm. Generate professional artifacts for engagement managers.\n\n';
+  if(c){
+    ctx+=`## CUSTOMER: ${c.name}\n`;
+    ctx+=`- Health: ${c.health} | Contract: ${c.contract} ${c.contractValue} | Sentiment: ${c.sentiment}/10 (${c.sentTrend})\n`;
+    ctx+=`- Hours: ${c.hoursUsed}/${c.hoursBudget} (${c.pacing}% pacing) | Renewal: ${c.renewalDate} | EM since: ${c.emSince}\n`;
+    ctx+=`- Key Contact: ${c.keyContact} | Tags: ${c.tags.join(', ')}\n`;
+    ctx+=`- Projects: ${c.projects.join(', ')}\n`;
+    if(c.risk)ctx+=`- ⚠ ACTIVE RISK: ${c.risk}\n`;
+    if(c.biz)ctx+=`- Industry: ${c.biz.industry} | Segment: ${c.biz.segment} | Revenue: ${c.biz.arr} | Headcount: ${c.biz.headcount} | HQ: ${c.biz.hq}\n`;
+    if(c.drivers)ctx+=`- Key Drivers: ${c.drivers.join('; ')}\n`;
+    if(c.market)ctx+=`- Market: ${c.market}\n`;
+    if(c.gtmMotion)ctx+=`- GTM: ${c.gtmMotion}\n`;
+    if(c.gtmTeam)ctx+=`- GTM Team: ${c.gtmTeam.map(t=>t.role+(t.name?' ('+t.name+')':'')).join(', ')}\n`;
+    ctx+=`- G2 Reviews: ${c.g2.count} collected. Contacts: ${c.g2.people.map(p=>p.name+' ('+p.role+', '+p.sentiment+(p.reviewed?' ★':'')+')'  ).join('; ')}\n`;
+    if(c.timeline&&c.timeline.length){ctx+=`\n## RECENT TIMELINE\n`;c.timeline.slice(0,5).forEach(t=>{ctx+=`- [${t.date}] ${t.type.toUpperCase()}: ${t.label} — ${t.detail}\n`;});}
+  }
+  if(m.length){ctx+=`\n## TODAY'S MEETINGS\n`;m.forEach(mt=>{ctx+=`- ${mt.time} ${mt.title} (${mt.duration})${mt.atRisk?' ⚠ AT RISK':''}\n`;if(mt.brief)ctx+=`  Brief: ${mt.brief}\n`;if(mt.lastTranscript)ctx+=`  Last transcript: ${mt.lastTranscript}\n`;if(mt.escalation)ctx+=`  Escalation: ${mt.escalation}\n`;});}
+  ctx+=`\nToday is Saturday, February 14, 2026.\n`;
+  return ctx;
+}
+
+function getSystemPrompt(type){
+  const prompts={
+    agenda:`You create CALL AGENDAS for consulting engagement managers. Structure:
+1. Clear timed sections (Pulse Check, Review, Discussion, Close)
+2. Include specific metrics and data points from context
+3. Flag risks and overdue items prominently
+4. End with proposed action items and owners
+5. Be concise, tactical, and ready to execute. Use markdown formatting.`,
+    wrap:`You create CALL WRAP summaries for consulting engagement managers. Structure:
+1. Meeting metadata (date, duration, attendees)
+2. Key discussion points with specific quotes/commitments
+3. Sentiment assessment per stakeholder
+4. Budget/hours status
+5. Action items with owners and deadlines
+6. Risk flags if any. Be direct and factual. Use markdown.`,
+    mbr:`You create MONTHLY BUSINESS REVIEW decks for consulting clients. Structure:
+1. Executive Summary (2-3 sentences)
+2. Engagement Health (hours, pacing, sentiment trend)
+3. Key Wins This Period
+4. Deliverables Completed & In Progress
+5. Risks & Mitigations
+6. Next Period Priorities
+7. Recommendations / Expansion Opportunities
+Use markdown with clear headers. Be data-driven.`,
+    expansion:`You create EXPANSION PROPOSALS for consulting upsell. Structure:
+1. Current engagement summary and ROI
+2. Client's growth drivers and market context
+3. Identified expansion opportunities (2-3 specific)
+4. Proposed scope and estimated investment
+5. Expected ROI and timeline
+Be persuasive but grounded in data. Use markdown.`,
+    roadmap:`You create ENGAGEMENT ROADMAPS for consulting projects. Structure:
+1. Current State Assessment
+2. 30-60-90 Day Plan with specific milestones
+3. Resource requirements
+4. Risk factors and mitigations
+5. Success metrics and KPIs
+Be specific with dates and deliverables. Use markdown.`,
+    custom:`You create professional consulting artifacts. Adapt your format to the user's request. Be specific, data-driven, and actionable. Use markdown formatting with clear headers and structure.`
+  };
+  return prompts[type]||prompts.custom;
+}
+
+async function callClaudeAPI(messages,systemPrompt,onChunk){
+  const body={model:'claude-sonnet-4-20250514',max_tokens:1500,system:systemPrompt,messages:messages};
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    if(!res.ok){const err=await res.text();throw new Error('API error: '+res.status+' '+err);}
+    const data=await res.json();
+    const text=data.content.map(b=>b.type==='text'?b.text:'').join('');
+    return text;
+  }catch(e){console.error('Claude API error:',e);return '**Error generating artifact.** Please try again.\n\n'+e.message;}
+}
+
+function markdownToHTML(md){
+  let h=md;
+  h=h.replace(/^### (.+)$/gm,'<h5 style="color:var(--purple-l);margin:1rem 0 0.3rem;font-size:0.8rem;text-transform:uppercase;letter-spacing:0.5px">$1</h5>');
+  h=h.replace(/^## (.+)$/gm,'<h4 style="margin:1.2rem 0 0.4rem;font-size:0.95rem">$1</h4>');
+  h=h.replace(/^# (.+)$/gm,'<h3 style="margin:1.2rem 0 0.5rem;font-size:1.1rem">$1</h3>');
+  h=h.replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>');
+  h=h.replace(/\*(.+?)\*/g,'<em>$1</em>');
+  h=h.replace(/^- (.+)$/gm,'<div style="display:flex;gap:0.4rem;padding:0.15rem 0;font-size:0.82rem;color:var(--text2)"><span style="color:var(--purple-l);flex-shrink:0">▸</span><span>$1</span></div>');
+  h=h.replace(/^\d+\.\s(.+)$/gm,'<div style="display:flex;gap:0.4rem;padding:0.15rem 0;font-size:0.82rem;color:var(--text2)"><span style="color:var(--amber);flex-shrink:0;font-weight:600;min-width:16px">•</span><span>$1</span></div>');
+  h=h.replace(/⚠(.+?)$/gm,'<div style="background:var(--red-g);border:1px solid var(--red-d);border-radius:6px;padding:0.4rem 0.6rem;margin:0.3rem 0;font-size:0.78rem;color:var(--red)">⚠$1</div>');
+  h=h.replace(/✓(.+?)$/gm,'<div style="background:var(--green-g);border-radius:6px;padding:0.3rem 0.6rem;margin:0.2rem 0;font-size:0.78rem;color:var(--green)">✓$1</div>');
+  h=h.replace(/\n\n/g,'<br>');
+  return h;
+}
+
+// ═══════════════════════════════════════
+// RENDER FUNCTIONS
+// ═══════════════════════════════════════
+function renderMeetings(){document.getElementById('completedMeetings').innerHTML=MEETINGS.filter(m=>m.completed).map(meetingHTML).join('');}
+
+// ═══ PRE-CALL INTELLIGENCE ═══
+function renderPreCallBriefs(){
+  const upcoming=MEETINGS.filter(m=>!m.completed);
+  let h='';
+  upcoming.forEach(m=>{
+    const c=m.clientId?CUSTOMERS.find(x=>x.id===m.clientId):null;
+    const bullets=[];
+    if(m.brief)bullets.push({icon:'📋',text:m.brief});
+    if(m.lastTranscript)bullets.push({icon:'🎙',text:'Last call: '+m.lastTranscript});
+    if(c&&c.risk)bullets.push({icon:'⚠️',text:'Risk: '+c.risk});
+    if(c)bullets.push({icon:'📊',text:`${c.hoursUsed}/${c.hoursBudget} hrs · ${c.pacing}% pacing · Sentiment ${c.sentiment}/10 ${c.sentTrend==='up'?'▲':c.sentTrend==='down'?'▼':'—'}`});
+    if(c&&c.renewalDate!=='N/A'){const diff=Math.ceil((new Date(c.renewalDate)-new Date('2026-02-14'))/(86400000));if(diff<=90)bullets.push({icon:'🗓',text:`Renewal in ${diff} days (${c.renewalDate})`});}
+    h+=`<div class="pci-card ${m.atRisk?'pci-risk':''}">
+      <div class="pci-time"><div class="t">${m.time}</div><div class="dur">${m.duration}</div></div>
+      <div class="pci-body"><h4>${m.title}</h4><div class="pci-bullets">`;
+    bullets.forEach(b=>{h+=`<div class="pci-bullet"><span class="blt">${b.icon}</span>${b.text}</div>`;});
+    h+=`</div></div><div class="pci-actions">`;
+    if(!m.completed&&m.clientId)h+=`<button class="pci-btn cta" onclick="openGenModal('agenda','${m.clientId}','Agenda — ${m.client}')">⚡ Gen Agenda</button>`;
+    h+=`<button class="pci-btn" onclick="openMeetingDetail(${m.id})">View Detail</button>`;
+    if(m.clientId)h+=`<button class="pci-btn" onclick="showCustomerDetail('${m.clientId}')">Customer →</button>`;
+    h+=`</div></div>`;
+  });
+  document.getElementById('preCallBriefs').innerHTML=h;
+}
+
+function renderDashRenewals(){
+  const now=new Date('2026-02-14');
+  const soon=CUSTOMERS.filter(c=>c.renewalDate!=='N/A'&&c.em==='EM-01').map(c=>({...c,diff:Math.ceil((new Date(c.renewalDate)-now)/86400000)})).filter(c=>c.diff<=180).sort((a,b)=>a.diff-b.diff);
+  let h='';
+  soon.forEach(c=>{
+    const urg=c.diff<=30?'var(--red)':c.diff<=90?'var(--amber)':'var(--green)';
+    h+=`<div class="ren-mini" onclick="showCustomerDetail('${c.id}')">
+      <span style="font-weight:600;font-size:0.82rem;min-width:100px">${c.name}</span>
+      <div style="flex:1;height:6px;background:var(--bg-surface);border-radius:3px;overflow:hidden"><div style="width:${Math.min(Math.max((180-c.diff)/180*100,5),100)}%;height:100%;background:${urg};border-radius:3px"></div></div>
+      <span style="font-family:'JetBrains Mono',monospace;font-size:0.72rem;font-weight:600;color:${urg};min-width:40px;text-align:right">${c.diff}d</span>
+      <span class="cc-health ${c.health}" style="font-size:0.55rem">${c.health==='at-risk'?'⚠':'✓'}</span>
+    </div>`;
+  });
+  if(!soon.length)h='<div style="font-size:0.8rem;color:var(--text3);padding:0.5rem 0">No renewals within 180 days</div>';
+  document.getElementById('dashRenewals').innerHTML=h;
+}
+function meetingHTML(m){return `<div class="meeting-card ${m.atRisk?'at-risk':''} ${m.completed?'completed':''}" onclick="openMeetingDetail(${m.id})"><div class="mc-time"><div class="t">${m.time}</div><div class="dur">${m.duration}</div></div><div class="mc-info"><h4>${m.title}</h4><div class="mc-client">${m.client}${m.contract?' · '+m.contract:''}</div><div class="mc-tags">${m.tags.map(t=>`<span class="mtag ${t}">${t}</span>`).join('')}${m.completed?'<span class="mtag done">✓ done</span>':''}</div></div><div class="mc-status">${m.atRisk?'<div class="risk-badge">AT RISK</div>':''}${m.completed&&!m.atRisk?'<div class="completed-badge">✓ Completed</div>':''}</div><div class="mc-chevron">›</div></div>`;}
+
+function renderCustomers(){
+  const custs=CUSTOMERS.filter(c=>c.em==='EM-01');
+  let html='<div class="cust-grid">';
+  custs.forEach(c=>{
+    const pc=c.pacing>100?'var(--red)':c.pacing>85?'var(--amber)':'var(--green)';
+    const tags=c.tags.map(t=>`<span class="mtag ${t.includes('risk')?'escalation':t.includes('new')?'kickoff':t.includes('escalation')?'escalation':'retainer'}">${t}</span>`).join('');
+    let g2=`<div class="cc-g2"><div class="cc-g2-header" onclick="event.stopPropagation();toggleG2('g2-${c.id}')"><div class="g2-label"><span class="g2-star">★</span> G2 Reviews <span class="g2-count">${c.g2.count}</span></div><span class="g2-chevron" id="g2-chev-${c.id}">›</span></div><div class="cc-g2-body" id="g2-${c.id}">`;
+    c.g2.people.forEach(p=>{const i=p.name.split(' ').map(n=>n[0]).join('');g2+=`<div class="g2-person"><div class="g2-avatar" style="background:${p.color}">${i}</div><div class="g2-pname">${p.name}<span class="g2-prole">${p.role}</span></div><span class="g2-sentiment ${p.sentiment}">${p.sentiment==='pos'?'😊 Positive':p.sentiment==='neg'?'😟 Negative':'😐 Neutral'}</span><span class="g2-reviewed ${p.reviewed?'yes':'no'}">${p.reviewed?'★ Reviewed':'No review'}</span></div>`;});
+    g2+=`</div></div>`;
+    const renewalColor=c.renewalDate.includes('Mar')?'var(--red)':c.renewalDate==='N/A'?'var(--text3)':'var(--text2)';
+    html+=`<div class="cust-card ${c.health==='at-risk'?'at-risk':''}" onclick="showCustomerDetail('${c.id}')">
+      <div class="cc-left">
+        <div class="cc-header"><h4>${c.name}</h4><span class="cc-health ${c.health}">${c.health==='at-risk'?'⚠ AT RISK':c.health==='watch'?'👀 WATCH':'✓ HEALTHY'}</span></div>
+        <div class="cc-metrics">
+          <div class="cc-metric"><div class="cm-label">Hours</div><div class="cm-value ${c.pacing>100?'over':'neutral'}">${c.hoursUsed} / ${c.hoursBudget}</div></div>
+          <div class="cc-metric"><div class="cm-label">Pacing</div><div class="cm-value" style="color:${pc}">${c.pacing}%</div><div class="pacing-bar"><div class="pacing-fill" style="width:${Math.min(c.pacing,100)}%;background:${pc}"></div></div></div>
+          <div class="cc-metric"><div class="cm-label">Contract</div><div class="cm-value neutral">${c.contractValue}</div></div>
+          <div class="cc-metric"><div class="cm-label">Sentiment</div><div class="cm-value" style="color:${c.sentiment>=7?'var(--green)':c.sentiment>=5?'var(--amber)':'var(--red)'}">${c.sentiment}/10 ${c.sentTrend==='up'?'▲':c.sentTrend==='down'?'▼':'—'}</div></div>
+        </div>
+        <div class="cc-tags">${tags}</div>
+      </div>
+      <div class="cc-mid">${g2}</div>
+      <div class="cc-right">
+        <div style="font-size:0.7rem;color:${renewalColor};margin-bottom:0.3rem;font-weight:${c.renewalDate.includes('Mar')?'700':'500'}">🗓 Renewal: ${c.renewalDate}</div>
+        <div style="font-size:0.65rem;color:var(--text3);margin-bottom:0.5rem">Next MBR: ${c.nextMbr}</div>
+        <div style="display:flex;gap:0.4rem;margin-top:auto">
+          <button class="cc-action-btn" onclick="event.stopPropagation();openGenModal('mbr','${c.id}','MBR — ${c.name}')">MBR</button>
+          <button class="cc-action-btn primary" onclick="event.stopPropagation();openGenModal('custom','${c.id}','Custom — ${c.name}')">⚡</button>
+        </div>
+      </div>
+    </div>`;
+  });
+  html+='</div>';
+  document.getElementById('customerGrid').innerHTML=html;
+}
+function toggleG2(id){document.getElementById(id).classList.toggle('open');document.getElementById(id.replace('g2-','g2-chev-')).classList.toggle('open');}
+
+function showPage(page,navEl){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));document.getElementById('page-'+page).classList.add('active');if(navEl)navEl.classList.add('active');else document.querySelector(`[data-page="${page}"]`)?.classList.add('active');const t={dashboard:'Daily Dashboard',customers:'My Customers',custanalytics:'Customer Analytics',emperf:'EM Performance',custdetail:'Customer Detail'};document.getElementById('pageTitle').textContent=t[page]||'Dashboard';document.getElementById('mainContent').scrollTop=0;if(page==='dashboard'){renderMeetings();renderPreCallBriefs();renderDashRenewals();}if(page==='customers')renderCustomers();if(page==='custanalytics'){renderCustAnalytics();setTimeout(drawCharts,100);}if(page==='emperf'){renderEMPerf();setTimeout(drawTrendCharts,100);}document.getElementById('sidebar').classList.remove('open');}
+
+function openMeetingDetail(id){const m=MEETINGS.find(x=>x.id===id);if(!m)return;document.getElementById('dpTitle').textContent=m.title;document.getElementById('dpMeta').innerHTML=`${m.time} · ${m.duration} · ${m.contract||'Internal'} ${m.atRisk?'· <span style="color:var(--red);font-weight:600">⚠ Escalation</span>':''}`;let b='<div class="dp-section"><div class="dp-section-title">Attendees</div><div class="dp-attendees">';m.attendees.forEach(a=>{b+=`<div class="dp-attendee"><div class="dp-att-avatar" style="background:${a.color}">${a.name.split(' ').map(n=>n[0]).join('')}</div><div><div class="dp-att-name">${a.name}</div><div class="dp-att-role">${a.role}</div></div></div>`;});b+='</div></div>';b+=`<div class="dp-section"><div class="dp-section-title">Brief</div><div class="dp-brief">${m.brief}</div></div>`;if(m.lastTranscript)b+=`<div class="dp-section"><div class="dp-section-title">Last Call (Sybill)</div><div class="dp-brief" style="border-color:rgba(147,51,234,0.15)"><strong>Transcript:</strong> ${m.lastTranscript}</div></div>`;if(m.escalation)b+=`<div class="dp-section"><div class="dp-section-title">⚠ Escalation</div><div class="dp-brief" style="border-color:var(--red-d);background:var(--red-g);color:var(--red)">${m.escalation}</div></div>`;document.getElementById('dpBody').innerHTML=b;let a='';if(m.completed)a+=`<div class="action-btn primary" onclick="closeDetail();openGenModal('wrap','${m.clientId||''}','Wrap — ${m.client}')"><span class="btn-icon">📝</span><div class="btn-text">Generate Call Wrap<span>From Sybill + context</span></div><span class="btn-arrow">→</span></div>`;else a+=`<div class="action-btn primary" onclick="closeDetail();openGenModal('agenda','${m.clientId||''}','Agenda — ${m.client}')"><span class="btn-icon">⚡</span><div class="btn-text">Generate Call Agenda<span>From transcripts, emails, tasks</span></div><span class="btn-arrow">→</span></div>`;if(m.clientId)a+=`<div class="action-btn" onclick="closeDetail();showCustomerDetail('${m.clientId}')"><span class="btn-icon">🏢</span><div class="btn-text">View Customer<span>Hours, projects, context</span></div><span class="btn-arrow">→</span></div>`;document.getElementById('dpActions').innerHTML=a;const o=document.getElementById('detailOverlay');o.classList.add('open');requestAnimationFrame(()=>o.classList.add('visible'));}
+function closeDetail(){const o=document.getElementById('detailOverlay');o.classList.remove('visible');setTimeout(()=>o.classList.remove('open'),400);}
+
+function showCustomerDetail(id){const c=CUSTOMERS.find(x=>x.id===id);if(!c)return;const pc=c.pacing>100?'var(--red)':c.pacing>85?'var(--amber)':'var(--green)';const rm=MEETINGS.filter(m=>m.clientId===id);const renewColor=c.renewalDate.includes('Mar')?'var(--red)':c.renewalDate==='N/A'?'var(--text3)':'var(--text)';
+  let h=`<button class="back-btn" onclick="showPage('customers')">← Back to My Customers</button>
+  <div class="cust-detail-header"><div class="cdh-left"><h2>${c.name}</h2><div class="cdh-meta">
+    <span><span class="cc-health ${c.health}">${c.health==='at-risk'?'⚠ AT RISK':c.health==='watch'?'👀 WATCH':'✓ HEALTHY'}</span></span>
+    <span>📋 ${c.contract} · ${c.contractValue}</span><span>👤 ${c.keyContact}</span><span>📅 EM since ${c.emSince}</span>
+    <span style="color:${renewColor};font-weight:600">🗓 Renewal: ${c.renewalDate}</span>
+  </div></div><div class="cdh-actions">
+    <button class="cdh-btn" onclick="openGenModal('mbr','${c.id}','MBR — ${c.name}')">📊 MBR</button>
+    <button class="cdh-btn" onclick="openGenModal('expansion','${c.id}','Expand — ${c.name}')">🚀 Expansion</button>
+    <button class="cdh-btn primary" onclick="openGenModal('custom','${c.id}','Custom — ${c.name}')">⚡ Custom</button>
+  </div></div>`;
+  if(c.risk)h+=`<div style="background:var(--red-g);border:1px solid var(--red-d);border-radius:12px;padding:1rem 1.2rem;margin-bottom:1.5rem;display:flex;align-items:center;gap:0.8rem"><span style="font-size:1.2rem">⚠</span><div><div style="font-size:0.85rem;font-weight:600;color:var(--red)">Active Risk</div><div style="font-size:0.8rem;color:var(--text2)">${c.risk}</div></div></div>`;
+  h+=`<div class="cd-grid"><div>`;
+  h+=`<div class="cd-card"><h4>Hours & Budget</h4><div class="cd-row"><span class="label">Used</span><span class="value" style="color:${c.pacing>100?'var(--red)':'var(--text)'}">${c.hoursUsed} hrs</span></div><div class="cd-row"><span class="label">Budget</span><span class="value">${c.hoursBudget} hrs</span></div><div class="cd-row"><span class="label">Pacing</span><span class="value" style="color:${pc}">${c.pacing}% ${c.pacing>100?'⚠':'✓'}</span></div><div style="margin-top:0.8rem"><div class="pacing-bar" style="height:10px"><div class="pacing-fill" style="width:${Math.min(c.pacing,100)}%;background:${pc}"></div></div></div></div>`;
+  h+=`<div class="cd-card"><h4>Meetings</h4>`;
+  if(rm.length)rm.forEach(m=>{h+=`<div class="cd-row" style="cursor:pointer" onclick="openMeetingDetail(${m.id})"><span class="label">${m.completed?'✅':'🔵'} ${m.title}</span><span class="value" style="font-size:0.75rem">${m.time}</span></div>`;});
+  else h+=`<div style="font-size:0.82rem;color:var(--text3);padding:0.5rem 0">No meetings today</div>`;
+  h+=`</div>`;
+  h+=`<div class="cd-card"><h4>Active Projects</h4>`;c.projects.forEach(p=>{h+=`<div class="cd-row"><span class="label">${p}</span><span class="value" style="color:var(--green);font-size:0.75rem">Active</span></div>`;});h+=`</div>`;
+  if(c.biz){h+=`<div class="cd-card"><h4>🏢 Business Information</h4><div class="biz-grid">`;Object.entries({Industry:c.biz.industry,Segment:c.biz.segment,Revenue:c.biz.arr,Headcount:c.biz.headcount,HQ:c.biz.hq,Founded:c.biz.founded}).forEach(([k,v])=>{h+=`<div class="biz-item"><div class="bi-label">${k}</div><div class="bi-val">${v}</div></div>`;});h+=`</div></div>`;}
+  if(c.drivers){h+=`<div class="cd-card"><h4>🎯 Key Drivers & Priorities</h4>`;c.drivers.forEach(d=>{h+=`<div class="driver-item">${d}</div>`;});h+=`</div>`;}
+  if(c.market)h+=`<div class="cd-card"><h4>🌐 Market & Competitive Landscape</h4><div style="font-size:0.82rem;color:var(--text2);line-height:1.7;padding:0.3rem 0">${c.market}</div></div>`;
+  if(c.gtmMotion)h+=`<div class="cd-card"><h4>🚀 GTM Motion</h4><div style="font-size:0.82rem;color:var(--text2);line-height:1.7;padding:0.3rem 0">${c.gtmMotion}</div></div>`;
+  h+=`</div><div>`;
+  h+=`<div class="cd-card"><h4>Account Details</h4><div class="cd-row"><span class="label">Contract</span><span class="value">${c.contractValue}</span></div><div class="cd-row"><span class="label">Renewal</span><span class="value" style="color:${renewColor};font-weight:600">${c.renewalDate}</span></div><div class="cd-row"><span class="label">Next MBR</span><span class="value">${c.nextMbr}</span></div><div class="cd-row"><span class="label">Sentiment</span><span class="value" style="color:${c.sentiment>=7?'var(--green)':c.sentiment>=5?'var(--amber)':'var(--red)'}">${c.sentiment}/10 ${c.sentTrend==='up'?'▲':c.sentTrend==='down'?'▼':'—'}</span></div><div class="cd-row"><span class="label">EM Since</span><span class="value">${c.emSince}</span></div></div>`;
+  h+=`<div class="cd-card"><h4>★ G2 Reviews · ${c.g2.count} collected</h4>`;
+  c.g2.people.forEach(p=>{const init=p.name.split(' ').map(n=>n[0]).join('');h+=`<div style="display:flex;align-items:center;gap:0.6rem;padding:0.5rem 0;border-bottom:1px solid rgba(255,255,255,0.02)"><div class="g2-avatar" style="background:${p.color}">${init}</div><div style="flex:1"><div style="font-size:0.78rem;font-weight:500">${p.name}</div><div style="font-size:0.65rem;color:var(--text4)">${p.role}</div></div><span class="g2-sentiment ${p.sentiment}">${p.sentiment==='pos'?'😊':p.sentiment==='neg'?'😟':'😐'}</span><span class="g2-reviewed ${p.reviewed?'yes':'no'}">${p.reviewed?'★ Done':'—'}</span></div>`;});
+  h+=`</div>`;
+  if(c.gtmTeam&&c.gtmTeam.length){h+=`<div class="cd-card"><h4>👥 GTM Team Structure</h4>`;c.gtmTeam.forEach(t=>{h+=`<div class="gtm-person"><span class="gtm-role">${t.role}</span><span class="gtm-name">${t.name||'—'}</span></div>`;});h+=`</div>`;}
+  h+=`<div class="cd-card"><h4>Quick Actions</h4><div style="display:flex;flex-direction:column;gap:0.5rem">
+    <button class="cdh-btn" style="width:100%;justify-content:center" onclick="openGenModal('mbr','${c.id}','MBR — ${c.name}')">📊 MBR Deck</button>
+    <button class="cdh-btn" style="width:100%;justify-content:center" onclick="openGenModal('roadmap','${c.id}','Roadmap — ${c.name}')">🗺️ Roadmap</button>
+    <button class="cdh-btn" style="width:100%;justify-content:center" onclick="openGenModal('expansion','${c.id}','Expand — ${c.name}')">🚀 Expansion</button>
+    <button class="cdh-btn primary" style="width:100%;justify-content:center" onclick="openGenModal('custom','${c.id}','Custom — ${c.name}')">⚡ Custom Artifact</button>
+  </div></div>`;
+  h+=`</div></div>`;
+  if(c.timeline&&c.timeline.length){h+=`<div class="cd-card" style="margin-top:1.5rem"><h4>📰 Activity Timeline</h4><div class="tl-feed">`;c.timeline.forEach(t=>{h+=`<div class="tl-item"><div class="tl-dot ${t.type}"></div><div class="tl-date">${t.date}</div><span class="tl-type ${t.type}">${t.type}</span><div class="tl-label">${t.label}</div><div class="tl-detail">${t.detail}</div></div>`;});h+=`</div></div>`;}
+  document.getElementById('page-custdetail').innerHTML=h;document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById('page-custdetail').classList.add('active');document.getElementById('pageTitle').textContent=c.name;document.getElementById('mainContent').scrollTop=0;}
+
+// ═══ CUSTOMER ANALYTICS ═══
+function renderCustAnalytics(){renderHeatmap();renderRevenueRisk();renderRenewalPipeline();renderG2Campaign();renderCustScorecard();renderReportTables();}
+
+function renderHeatmap(){
+  const ems=[...new Set(CUSTOMERS.map(c=>c.em))].sort();
+  const metrics=['sentiment','pacing','g2'];
+  const mLabels=['Sent.','Pace','G2'];
+  function heatColor(type,val){
+    if(type==='sentiment')return val>=7?'#166534':val>=5?'#854d0e':'#7f1d1d';
+    if(type==='pacing')return val>100?'#7f1d1d':val>85?'#854d0e':'#166534';
+    return val>=2?'#166534':val>=1?'#854d0e':'#4a3d66';
+  }
+  let h=`<thead><tr><th style="text-align:left">Account</th><th>EM</th><th>Health</th>`;
+  mLabels.forEach(l=>{h+=`<th>${l}</th>`;});
+  h+=`</tr></thead><tbody>`;
+  CUSTOMERS.forEach(c=>{
+    const vals=[c.sentiment,c.pacing,c.g2.count];
+    h+=`<tr style="cursor:pointer" onclick="showCustomerDetail('${c.id}')"><td class="sc-name">${c.name}</td><td style="font-size:0.7rem;color:var(--text3)">${c.em}</td><td><span class="cc-health ${c.health}" style="font-size:0.55rem">${c.health==='at-risk'?'⚠':'✓'}</span></td>`;
+    metrics.forEach((m,i)=>{
+      const v=vals[i];const bg=heatColor(m,v);
+      const disp=m==='sentiment'?v.toFixed(1):m==='pacing'?v+'%':'★'+v;
+      h+=`<td style="text-align:center"><div class="hm-cell" style="background:${bg};margin:0 auto">${disp}</div></td>`;
+    });
+    h+=`</tr>`;
+  });
+  h+=`</tbody>`;document.getElementById('heatmapTable').innerHTML=h;
+}
+
+function renderRevenueRisk(){
+  const atRisk=CUSTOMERS.filter(c=>c.tier==='risk');
+  const totalRisk=atRisk.reduce((s,c)=>{
+    const v=c.contractValue.replace(/[^0-9.]/g,'');return s+parseFloat(v||0)*(c.contract==='Retainer'?12:1);
+  },0);
+  let h=`<div style="background:var(--bg-card);border:1px solid var(--border);border-radius:12px;padding:1.2rem;margin-bottom:0.8rem">
+    <div style="display:flex;align-items:baseline;gap:1rem;margin-bottom:1rem">
+      <span style="font-family:'DM Serif Display',serif;font-size:2rem;color:var(--red)">$${(totalRisk/1000).toFixed(1)}K</span>
+      <span style="font-size:0.78rem;color:var(--text3)">annualized revenue at risk across ${atRisk.length} accounts</span>
+    </div>`;
+  atRisk.forEach(c=>{
+    const annV=c.contractValue.replace(/[^0-9.]/g,'');const ann=parseFloat(annV||0)*(c.contract==='Retainer'?12:1);
+    const diff=c.renewalDate!=='N/A'?Math.ceil((new Date(c.renewalDate)-new Date('2026-02-14'))/86400000):'—';
+    const churnProb=c.sentiment<4?'High':c.sentiment<6?'Med':'Low';
+    const cpC=churnProb==='High'?'var(--red)':churnProb==='Med'?'var(--amber)':'var(--green)';
+    h+=`<div style="display:grid;grid-template-columns:140px 1fr 90px 70px 80px;align-items:center;gap:0.8rem;padding:0.6rem 0;border-top:1px solid var(--border)">
+      <div style="font-weight:600;font-size:0.82rem">${c.name}</div>
+      <div style="font-size:0.72rem;color:var(--red)">${c.risk||'At-risk signal'}</div>
+      <div style="font-family:'JetBrains Mono',monospace;font-size:0.78rem;color:var(--red);text-align:right">$${(ann/1000).toFixed(1)}K</div>
+      <div style="font-family:'JetBrains Mono',monospace;font-size:0.72rem;text-align:center;color:${typeof diff==='number'&&diff<=30?'var(--red)':'var(--text2)'}">${diff}${typeof diff==='number'?'d':''}</div>
+      <div style="font-size:0.68rem;font-weight:600;text-align:center;color:${cpC}">${churnProb} Risk</div>
+    </div>`;
+  });
+  h+=`</div>`;document.getElementById('revenueRisk').innerHTML=h;
+}
+
+function renderG2Campaign(){
+  const allPeople=CUSTOMERS.flatMap(c=>c.g2.people.map(p=>({...p,customer:c.name,cid:c.id})));
+  const total=allPeople.length;
+  const asked=allPeople.filter(p=>p.reviewed||p.sentiment==='pos').length;
+  const reviewed=allPeople.filter(p=>p.reviewed).length;
+  const target=20;
+  const convRate=asked>0?Math.round(reviewed/asked*100):0;
+  let h=`<div style="background:var(--bg-card);border:1px solid var(--border);border-radius:12px;padding:1.2rem">
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:0.8rem;margin-bottom:1.2rem">
+      <div style="text-align:center"><div style="font-family:'DM Serif Display',serif;font-size:1.6rem;color:var(--amber)">★ ${reviewed}</div><div style="font-size:0.62rem;color:var(--text4)">COLLECTED</div></div>
+      <div style="text-align:center"><div style="font-family:'DM Serif Display',serif;font-size:1.6rem;color:var(--purple-l)">${target}</div><div style="font-size:0.62rem;color:var(--text4)">Q1 TARGET</div></div>
+      <div style="text-align:center"><div style="font-family:'DM Serif Display',serif;font-size:1.6rem;color:var(--green)">${convRate}%</div><div style="font-size:0.62rem;color:var(--text4)">CONVERSION</div></div>
+      <div style="text-align:center"><div style="font-family:'DM Serif Display',serif;font-size:1.6rem;color:var(--text)">${total-reviewed}</div><div style="font-size:0.62rem;color:var(--text4)">REMAINING</div></div>
+    </div>
+    <div style="height:10px;background:var(--bg-surface);border-radius:5px;overflow:hidden;margin-bottom:1.2rem">
+      <div style="width:${Math.min(reviewed/target*100,100)}%;height:100%;background:var(--amber);border-radius:5px"></div>
+    </div>
+    <div style="font-size:0.65rem;color:var(--text4);text-transform:uppercase;letter-spacing:1px;margin-bottom:0.6rem;font-weight:600">Contact Pipeline</div>`;
+  const byCustomer={};allPeople.forEach(p=>{if(!byCustomer[p.customer])byCustomer[p.customer]={total:0,reviewed:0,pos:0,contacts:[]};byCustomer[p.customer].total++;if(p.reviewed)byCustomer[p.customer].reviewed++;if(p.sentiment==='pos')byCustomer[p.customer].pos++;byCustomer[p.customer].contacts.push(p);});
+  Object.entries(byCustomer).forEach(([name,d])=>{
+    const pct=d.total>0?Math.round(d.reviewed/d.total*100):0;
+    const hot=d.contacts.filter(c=>!c.reviewed&&c.sentiment==='pos').length;
+    h+=`<div class="g2f-row">
+      <div style="font-weight:600;font-size:0.8rem">${name}</div>
+      <div class="g2f-bar"><div class="g2f-fill" style="width:${pct}%;background:var(--amber)"></div></div>
+      <div style="font-family:'JetBrains Mono',monospace;font-size:0.72rem;text-align:center">★ ${d.reviewed}/${d.total}</div>
+      <div style="font-size:0.68rem;text-align:center;color:var(--green)">${hot>0?hot+' hot':'—'}</div>
+      <div style="text-align:center">${hot>0?'<button class="pci-btn" style="font-size:0.58rem;padding:0.2rem 0.5rem">Ask</button>':'<span style="font-size:0.62rem;color:var(--text4)">Done</span>'}</div>
+    </div>`;
+  });
+  h+=`</div>`;document.getElementById('g2Campaign').innerHTML=h;
+}
+
+function renderRenewalPipeline(){
+  const custs=CUSTOMERS.filter(c=>c.renewalDate!=='N/A').sort((a,b)=>new Date(a.renewalDate)-new Date(b.renewalDate));
+  const now=new Date('2026-02-14');
+  let h='<div style="display:flex;flex-direction:column;gap:0.5rem">';
+  custs.forEach(c=>{
+    const rd=new Date(c.renewalDate);const diff=Math.ceil((rd-now)/(1000*60*60*24));
+    const urgency=diff<=30?'var(--red)':diff<=90?'var(--amber)':'var(--green)';
+    const barW=Math.min(Math.max((180-diff)/180*100,5),100);
+    const sentC=c.sentiment>=7?'var(--green)':c.sentiment>=5?'var(--amber)':'var(--red)';
+    h+=`<div style="background:var(--bg-card);border:1px solid var(--border);border-radius:10px;padding:0.8rem 1.2rem;display:grid;grid-template-columns:160px 1fr 100px 80px 80px 90px;align-items:center;gap:1rem;cursor:pointer" onclick="showCustomerDetail('${c.id}')">
+      <div><div style="font-weight:600;font-size:0.85rem">${c.name}</div><div style="font-size:0.62rem;color:var(--text4)">${c.em}</div></div>
+      <div style="display:flex;align-items:center;gap:0.6rem"><div style="flex:1;height:8px;background:var(--bg-surface);border-radius:4px;overflow:hidden"><div style="width:${barW}%;height:100%;background:${urgency};border-radius:4px"></div></div></div>
+      <div style="font-family:'JetBrains Mono',monospace;font-size:0.8rem;font-weight:600;color:${urgency}">${c.renewalDate.split(',')[0]}</div>
+      <div style="font-family:'JetBrains Mono',monospace;font-size:0.75rem;color:${urgency};text-align:center">${diff}d</div>
+      <div style="font-family:'JetBrains Mono',monospace;font-size:0.75rem;color:${sentC};text-align:center">${c.sentiment}/10</div>
+      <div style="text-align:right"><span class="cc-health ${c.health}" style="font-size:0.58rem">${c.health==='at-risk'?'⚠ RISK':c.health==='watch'?'👀 WATCH':'✓ OK'}</span></div>
+    </div>`;
+  });
+  h+='</div>';
+  document.getElementById('renewalPipeline').innerHTML=h;
+}
+
+function renderCustScorecard(){
+  const sorted=[...CUSTOMERS].sort((a,b)=>b.sentiment-a.sentiment);
+  let h=`<thead><tr><th>Account</th><th>EM</th><th>Health</th><th>Sentiment</th><th>Pacing</th><th>Contract</th><th>Renewal</th><th>G2</th><th>Tier</th></tr></thead><tbody>`;
+  sorted.forEach(c=>{
+    const sentC=c.sentiment>=7?'var(--green)':c.sentiment>=5?'var(--amber)':'var(--red)';
+    const pacC=c.pacing>100?'var(--red)':c.pacing>85?'var(--amber)':'var(--green)';
+    const tierC=c.tier==='risk'?'neg':c.tier==='success'?'pos':'neu';
+    const tierL=c.tier==='risk'?'🔴 At Risk':c.tier==='success'?'🟢 Successful':'⚪ Neutral';
+    h+=`<tr style="cursor:pointer" onclick="showCustomerDetail('${c.id}')">
+      <td class="sc-name">${c.name}</td>
+      <td style="font-size:0.72rem;color:var(--text3)">${c.em}</td>
+      <td><span class="cc-health ${c.health}" style="font-size:0.58rem">${c.health==='at-risk'?'⚠ RISK':c.health==='watch'?'👀 WATCH':'✓ OK'}</span></td>
+      <td><div class="sc-bar"><div class="sc-bar-track"><div class="sc-bar-fill" style="width:${c.sentiment*10}%;background:${sentC}"></div></div><span class="sc-bar-val" style="color:${sentC}">${c.sentiment}</span></div></td>
+      <td><div class="sc-bar"><div class="sc-bar-track"><div class="sc-bar-fill" style="width:${Math.min(c.pacing,100)}%;background:${pacC}"></div></div><span class="sc-bar-val" style="color:${pacC}">${c.pacing}%</span></div></td>
+      <td style="font-family:'JetBrains Mono',monospace;font-size:0.75rem">${c.contractValue}</td>
+      <td style="font-family:'JetBrains Mono',monospace;font-size:0.72rem;color:${c.renewalDate.includes('Mar')?'var(--red)':'var(--text2)'}">${c.renewalDate}</td>
+      <td style="font-family:'JetBrains Mono',monospace;font-size:0.75rem;color:var(--amber)">★ ${c.g2.count}</td>
+      <td><span class="rt-sentiment ${tierC}" style="font-size:0.6rem">${tierL}</span></td>
+    </tr>`;
+  });
+  h+=`</tbody>`;document.getElementById('custScoreTable').innerHTML=h;
+}
+
+// ═══ EM PERFORMANCE ═══
+function renderEMPerf(){renderMgmtMetrics();renderEMScorecard();renderCapacityPlanner();renderEMWorkload();renderCoachingInsights();renderReviewsTable();}
+
+function renderMgmtMetrics(){
+  const colors=['#c084fc','#ef4444','#22c55e','#06b6d4','#3b82f6','#f59e0b','#c026d3','#a78bfa'];
+  document.getElementById('mgmtMetrics').innerHTML=MGMT_METRICS.map((m,i)=>{
+    const pct=(m.score/m.max)*100;const c=colors[i];
+    return `<div class="mm-card"><div class="mm-label">${m.label}</div><div class="mm-score" style="color:${c}">${m.score.toFixed(2)}</div><div class="mm-delta ${m.delta>=0?'up':'down'}">${m.delta>=0?'↑':'↓'} ${Math.abs(m.delta).toFixed(2)}</div><div class="mm-bar"><div class="mm-bar-fill" style="width:${pct}%;background:${c}"></div></div></div>`;
+  }).join('');
+}
+
+function renderEMScorecard(){
+  const metrics=['overall','agenda','vibes','momentum','questions','data','examples','actions'];
+  const labels=['Overall','Agenda','Vibes','Fwd Mom.','Questions','Data Or.','Examples','Actions'];
+  const colors=['#c084fc','#ef4444','#22c55e','#06b6d4','#3b82f6','#f59e0b','#c026d3','#a78bfa'];
+  let h=`<thead><tr><th>EM</th><th>Calls</th>`;labels.forEach(l=>{h+=`<th>${l}</th>`;});h+=`</tr></thead><tbody>`;
+  EM_SCORES.forEach(em=>{
+    h+=`<tr><td class="sc-name">${em.name}</td><td class="sc-calls">${em.calls}</td>`;
+    metrics.forEach((m,i)=>{const v=em[m];const pct=(v/5)*100;const c=colors[i];
+      h+=`<td><div class="sc-bar"><div class="sc-bar-track"><div class="sc-bar-fill" style="width:${pct}%;background:${c}"></div></div><span class="sc-bar-val" style="color:${c}">${v.toFixed(1)}</span></div></td>`;
+    });h+=`</tr>`;
+  });
+  h+=`</tbody>`;document.getElementById('scTable').innerHTML=h;
+}
+
+function renderCapacityPlanner(){
+  const weeks=['W7 (Feb 10-14)','W8 (Feb 17-21)','W9 (Feb 24-28)','W10 (Mar 3-7)'];
+  const emCap=[
+    {name:'EM-01',cap:40,weeks:[38,35,32,36]},
+    {name:'EM-02',cap:40,weeks:[28,30,34,26]},
+    {name:'EM-03',cap:40,weeks:[32,30,28,35]},
+    {name:'EM-04',cap:40,weeks:[22,25,20,18]}
+  ];
+  let h=`<div style="background:var(--bg-card);border:1px solid var(--border);border-radius:12px;padding:1.2rem;overflow-x:auto"><div class="cp-grid">
+    <div class="cp-hdr"></div>`;
+  weeks.forEach(w=>{h+=`<div class="cp-hdr">${w}</div>`;});
+  emCap.forEach(em=>{
+    h+=`<div class="cp-name">${em.name}</div>`;
+    em.weeks.forEach(w=>{
+      const pct=Math.round(w/em.cap*100);
+      const c=pct>95?'var(--red)':pct>80?'var(--amber)':'var(--green)';
+      const avail=em.cap-w;
+      h+=`<div class="cp-cell"><div class="cp-hrs" style="color:${c}">${w}h</div><div style="font-size:0.55rem;color:var(--text4)">${avail>0?avail+'h free':'Full'}</div><div class="cp-bar"><div class="cp-fill" style="width:${Math.min(pct,100)}%;background:${c}"></div></div></div>`;
+    });
+  });
+  // Totals row
+  h+=`<div class="cp-name" style="color:var(--text3);font-size:0.65rem">TOTAL</div>`;
+  for(let wi=0;wi<4;wi++){
+    const tot=emCap.reduce((s,e)=>s+e.weeks[wi],0);
+    const cap=emCap.reduce((s,e)=>s+e.cap,0);
+    const avail=cap-tot;
+    h+=`<div class="cp-cell" style="background:var(--bg-surface)"><div class="cp-hrs" style="color:var(--purple-l)">${tot}h</div><div style="font-size:0.55rem;color:var(--text4)">${avail}h avail</div></div>`;
+  }
+  h+=`</div></div>`;document.getElementById('capacityPlanner').innerHTML=h;
+}
+
+function renderEMWorkload(){
+  const emData=[
+    {name:'EM-01',accounts:3,hours:207.5,budget:310,calls:68,artifacts:24},
+    {name:'EM-02',accounts:3,hours:60,budget:88,calls:52,artifacts:18},
+    {name:'EM-03',accounts:2,hours:77,budget:98,calls:47,artifacts:15},
+    {name:'EM-04',accounts:2,hours:45,budget:70,calls:44,artifacts:12}
+  ];
+  let h='<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:0.8rem">';
+  emData.forEach(em=>{
+    const pacing=Math.round(em.hours/em.budget*100);
+    const pacC=pacing>100?'var(--red)':pacing>85?'var(--amber)':'var(--green)';
+    const util=Math.round(em.hours/160*100);
+    h+=`<div style="background:var(--bg-card);border:1px solid var(--border);border-radius:12px;padding:1.2rem">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0.8rem">
+        <div style="font-weight:700;font-size:0.95rem">${em.name}</div>
+        <span style="font-family:'JetBrains Mono',monospace;font-size:0.65rem;color:var(--text3)">${em.accounts} accounts</span>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.5rem;margin-bottom:0.8rem">
+        <div style="background:var(--bg-alt);border-radius:8px;padding:0.5rem 0.7rem">
+          <div style="font-size:0.55rem;color:var(--text4);text-transform:uppercase;letter-spacing:0.5px">Hours</div>
+          <div style="font-family:'JetBrains Mono',monospace;font-size:0.85rem;font-weight:600;color:${pacC}">${em.hours} / ${em.budget}</div>
+        </div>
+        <div style="background:var(--bg-alt);border-radius:8px;padding:0.5rem 0.7rem">
+          <div style="font-size:0.55rem;color:var(--text4);text-transform:uppercase;letter-spacing:0.5px">Utilization</div>
+          <div style="font-family:'JetBrains Mono',monospace;font-size:0.85rem;font-weight:600;color:${pacC}">${util}%</div>
+        </div>
+        <div style="background:var(--bg-alt);border-radius:8px;padding:0.5rem 0.7rem">
+          <div style="font-size:0.55rem;color:var(--text4);text-transform:uppercase;letter-spacing:0.5px">Calls Reviewed</div>
+          <div style="font-family:'JetBrains Mono',monospace;font-size:0.85rem;font-weight:600;color:var(--purple-l)">${em.calls}</div>
+        </div>
+        <div style="background:var(--bg-alt);border-radius:8px;padding:0.5rem 0.7rem">
+          <div style="font-size:0.55rem;color:var(--text4);text-transform:uppercase;letter-spacing:0.5px">Artifacts</div>
+          <div style="font-family:'JetBrains Mono',monospace;font-size:0.85rem;font-weight:600;color:var(--cyan)">${em.artifacts}</div>
+        </div>
+      </div>
+      <div style="height:6px;background:var(--bg-surface);border-radius:3px;overflow:hidden">
+        <div style="width:${Math.min(pacing,100)}%;height:100%;background:${pacC};border-radius:3px"></div>
+      </div>
+      <div style="font-size:0.62rem;color:var(--text4);margin-top:0.3rem;text-align:right">${pacing}% of budget</div>
+    </div>`;
+  });
+  h+='</div>';document.getElementById('emWorkload').innerHTML=h;
+}
+
+function renderCoachingInsights(){
+  const insights=[
+    {em:'EM-04',metric:'Agenda Setting',score:3.12,avg:3.49,gap:-0.37,color:'#ef4444',rec:'Pair with EM-01 (3.82) for agenda prep sessions. EM-01 consistently scores highest on structure.'},
+    {em:'EM-04',metric:'Actions',score:3.21,avg:3.54,gap:-0.33,color:'#a78bfa',rec:'Implement end-of-call commitment capture template. Review EM-03\'s action framing technique.'},
+    {em:'EM-02',metric:'Forward Momentum',score:3.52,avg:3.65,gap:-0.13,color:'#06b6d4',rec:'Focus on explicit next steps with deadlines. Shadow EM-01\'s Customer A calls for momentum pacing.'},
+    {em:'EM-01',metric:'Vibes',score:4.35,avg:3.92,gap:0.43,color:'#22c55e',rec:'🏆 Top performer. Consider having EM-01 run a lunch & learn on rapport-building techniques.'},
+    {em:'EM-03',metric:'Examples',score:3.55,avg:3.67,gap:-0.12,color:'#c026d3',rec:'Build a shared examples library from past successful engagements. EM-01 and EM-02 have strong example usage.'}
+  ];
+  let h='<div style="display:flex;flex-direction:column;gap:0.6rem">';
+  insights.forEach(ins=>{
+    const isPos=ins.gap>0;
+    h+=`<div style="background:var(--bg-card);border:1px solid var(--border);border-radius:10px;padding:1rem 1.2rem;border-left:3px solid ${ins.color}">
+      <div style="display:flex;align-items:center;gap:0.8rem;margin-bottom:0.5rem">
+        <span style="font-weight:700;font-size:0.85rem;color:var(--text)">${ins.em}</span>
+        <span style="font-size:0.72rem;color:${ins.color};font-weight:600">${ins.metric}</span>
+        <span style="font-family:'JetBrains Mono',monospace;font-size:0.72rem;font-weight:600;color:${isPos?'var(--green)':'var(--red)'}">${ins.score.toFixed(2)} (${isPos?'+':''}${ins.gap.toFixed(2)} vs avg)</span>
+      </div>
+      <div style="font-size:0.78rem;color:var(--text2);line-height:1.6">${ins.rec}</div>
+    </div>`;
+  });
+  h+='</div>';document.getElementById('coachingInsights').innerHTML=h;
+}
+
+function renderReviewsTable(){
+  const colors={overall:'#c084fc',agenda:'#ef4444',vibes:'#22c55e',momentum:'#06b6d4',questions:'#3b82f6',data:'#f59e0b',examples:'#c026d3',actions:'#a78bfa'};
+  let h=`<thead><tr><th>Date</th><th>EM</th><th>Reviewer</th><th>Customer</th><th>Deliv</th><th>Overall</th><th>Agenda</th><th>Vibes</th><th>Fwd Mom.</th><th>Questions</th><th>Data Or.</th><th>Examples</th><th>Actions</th></tr></thead><tbody>`;
+  REVIEWS.forEach(r=>{
+    h+=`<tr><td style="font-size:0.7rem;color:var(--text3)">${r.date}</td><td style="font-weight:600;color:var(--text)">${r.em}</td><td style="font-size:0.7rem;color:var(--text3)">${r.reviewer}</td><td>${r.customer}</td><td><span class="rv-deliv ${r.deliv?'yes':'no'}">${r.deliv?'Yes':'No'}</span></td>`;
+    ['overall','agenda','vibes','momentum','questions','data','examples','actions'].forEach(k=>{
+      const v=r[k];const pct=(v/5)*100;const c=colors[k];
+      h+=`<td><div style="display:flex;align-items:center;gap:0.3rem"><span class="rv-score" style="color:${c}">${Math.round(v)}</span><div class="rv-bar" style="width:50px"><div class="rv-seg" style="width:${pct}%;background:${c}"></div><div class="rv-seg" style="flex:1;background:var(--bg-surface)"></div></div></div></td>`;
+    });
+    h+=`</tr>`;
+  });
+  h+=`</tbody>`;document.getElementById('rvTable').innerHTML=h;
+}
+
+// ═══ TREND CHARTS ═══
+function drawTrendCharts(){
+  const container=document.getElementById('mgmtTrends');
+  const keys=Object.keys(TREND_DATA);const colors=['#f59e0b','#c026d3','#a78bfa','#22c55e'];
+  container.innerHTML=keys.map((k,idx)=>`<div class="mt-card"><h4>${k}</h4><div class="mt-sub">Current: <span class="mt-val">${TREND_DATA[k][TREND_DATA[k].length-1].toFixed(2)}</span> / 5.0</div><div class="mt-canvas"><canvas id="trendC${idx}"></canvas></div></div>`).join('');
+  setTimeout(()=>{keys.forEach((k,idx)=>drawTrend(idx,TREND_DATA[k],colors[idx]));},50);
+}
+function drawTrend(idx,data,color){
+  const canvas=document.getElementById('trendC'+idx);if(!canvas)return;
+  const ctx=canvas.getContext('2d');const W=canvas.parentElement.offsetWidth,H=canvas.parentElement.offsetHeight;
+  canvas.width=W*2;canvas.height=H*2;canvas.style.width=W+'px';canvas.style.height=H+'px';ctx.scale(2,2);ctx.clearRect(0,0,W,H);
+  const pad={t:10,r:10,b:25,l:28};const cW=W-pad.l-pad.r,cH=H-pad.t-pad.b;
+  // Grid
+  ctx.strokeStyle='rgba(255,255,255,0.04)';ctx.lineWidth=0.5;
+  for(let i=0;i<=5;i++){const y=pad.t+cH*(1-i/5);ctx.beginPath();ctx.moveTo(pad.l,y);ctx.lineTo(W-pad.r,y);ctx.stroke();if(i%1===0){ctx.fillStyle='#4a3d66';ctx.font='500 8px JetBrains Mono';ctx.textAlign='right';ctx.fillText(i,pad.l-4,y+3);}}
+  // Max line
+  ctx.strokeStyle='rgba(255,255,255,0.12)';ctx.setLineDash([4,3]);ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(pad.l,pad.t);ctx.lineTo(W-pad.r,pad.t);ctx.stroke();ctx.setLineDash([]);
+  ctx.fillStyle='rgba(255,255,255,0.2)';ctx.font='600 7px JetBrains Mono';ctx.textAlign='left';ctx.fillText('Max (5)',pad.l+2,pad.t-3);
+  // Month labels
+  TREND_MONTHS.forEach((m,i)=>{ctx.fillStyle='#4a3d66';ctx.font='500 7px JetBrains Mono';ctx.textAlign='center';ctx.fillText(m,pad.l+i*(cW/(TREND_MONTHS.length-1)),H-pad.b+15);});
+  // Area fill
+  ctx.beginPath();ctx.moveTo(pad.l,pad.t+cH);
+  data.forEach((v,i)=>{const x=pad.l+i*(cW/(data.length-1));const y=pad.t+cH*(1-v/5);ctx.lineTo(x,y);});
+  ctx.lineTo(pad.l+(data.length-1)*(cW/(data.length-1)),pad.t+cH);ctx.closePath();
+  const grad=ctx.createLinearGradient(0,pad.t,0,pad.t+cH);grad.addColorStop(0,color+'30');grad.addColorStop(1,color+'05');ctx.fillStyle=grad;ctx.fill();
+  // Line
+  ctx.strokeStyle=color;ctx.lineWidth=2;ctx.beginPath();
+  data.forEach((v,i)=>{const x=pad.l+i*(cW/(data.length-1));const y=pad.t+cH*(1-v/5);i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);});ctx.stroke();
+  // Dots + labels
+  data.forEach((v,i)=>{const x=pad.l+i*(cW/(data.length-1));const y=pad.t+cH*(1-v/5);ctx.fillStyle=color;ctx.beginPath();ctx.arc(x,y,3,0,Math.PI*2);ctx.fill();ctx.fillStyle=color;ctx.font='600 7px JetBrains Mono';ctx.textAlign='center';ctx.fillText(v.toFixed(2),x,y-7);});
+}
+
+// ═══ REPORT CHARTS ═══
+function drawCharts(){drawBoBChart();drawSentimentChart();drawBudgetChart();}
+function drawBoBChart(){const c=document.getElementById('chartBoB');if(!c)return;const ctx=c.getContext('2d');const W=c.parentElement.offsetWidth,H=c.parentElement.offsetHeight;c.width=W*2;c.height=H*2;c.style.width=W+'px';c.style.height=H+'px';ctx.scale(2,2);ctx.clearRect(0,0,W,H);const pad={t:20,r:20,b:35,l:55},cW=W-pad.l-pad.r,cH=H-pad.t-pad.b;const names=Object.keys(BOB_DATA);const stacked=BOB_MONTHS.map((_,mi)=>{let acc=0;return names.map((n,ni)=>{const v=BOB_DATA[n][mi];const y0=acc;acc+=v;return{y0,y1:acc,val:v};});});const maxY=Math.max(...stacked.map(s=>s[s.length-1].y1))*1.1;ctx.strokeStyle='rgba(255,255,255,0.04)';ctx.lineWidth=0.5;for(let i=0;i<=4;i++){const y=pad.t+cH*(1-i/4);ctx.beginPath();ctx.moveTo(pad.l,y);ctx.lineTo(W-pad.r,y);ctx.stroke();ctx.fillStyle='#4a3d66';ctx.font='500 9px JetBrains Mono';ctx.textAlign='right';ctx.fillText('$'+Math.round(maxY*i/4/1000)+'K',pad.l-8,y+3);}const bW=cW/BOB_MONTHS.length,barW=bW*0.6;stacked.forEach((stack,mi)=>{const x=pad.l+mi*bW+(bW-barW)/2;stack.forEach((s,si)=>{const y0=pad.t+cH*(1-s.y0/maxY),y1=pad.t+cH*(1-s.y1/maxY),h=y0-y1;if(h<=0)return;ctx.fillStyle=BOB_COLORS[si];ctx.beginPath();roundRect(ctx,x,y1,barW,h,si===stack.length-1?3:0);ctx.fill();});ctx.fillStyle='#6e5a8e';ctx.font='500 9px JetBrains Mono';ctx.textAlign='center';ctx.fillText(BOB_MONTHS[mi],pad.l+mi*bW+bW/2,H-pad.b+18);const total=stack[stack.length-1].y1;ctx.fillStyle='#f0ecf7';ctx.font='600 10px JetBrains Mono';ctx.textAlign='center';ctx.fillText('$'+Math.round(total/1000)+'K',pad.l+mi*bW+bW/2,pad.t+cH*(1-total/maxY)-8);});document.getElementById('bobLegend').innerHTML=names.map((n,i)=>`<div class="legend-item"><div class="legend-dot" style="background:${BOB_COLORS[i]}"></div>${n}</div>`).join('');}
+function drawSentimentChart(){const c=document.getElementById('chartSentiment');if(!c)return;const ctx=c.getContext('2d');const W=c.parentElement.offsetWidth,H=c.parentElement.offsetHeight;c.width=W*2;c.height=H*2;c.style.width=W+'px';c.style.height=H+'px';ctx.scale(2,2);ctx.clearRect(0,0,W,H);const pad={t:15,r:15,b:35,l:35},cW=W-pad.l-pad.r,cH=H-pad.t-pad.b;const names=Object.keys(SENT_DATA);ctx.strokeStyle='rgba(255,255,255,0.04)';ctx.lineWidth=0.5;for(let i=0;i<=4;i++){const v=2+(8)*i/4;const y=pad.t+cH*(1-(v-2)/8);ctx.beginPath();ctx.moveTo(pad.l,y);ctx.lineTo(W-pad.r,y);ctx.stroke();ctx.fillStyle='#4a3d66';ctx.font='500 9px JetBrains Mono';ctx.textAlign='right';ctx.fillText(v.toFixed(0),pad.l-6,y+3);}SENT_MONTHS.forEach((m,i)=>{ctx.fillStyle='#6e5a8e';ctx.font='500 9px JetBrains Mono';ctx.textAlign='center';ctx.fillText(m,pad.l+i*(cW/(SENT_MONTHS.length-1)),H-pad.b+18);});names.forEach((name,ni)=>{ctx.strokeStyle=SENT_COLORS[ni];ctx.lineWidth=1.8;ctx.beginPath();let started=false;SENT_MONTHS.forEach((m,mi)=>{const v=SENT_DATA[name][mi];if(v===0)return;const x=pad.l+mi*(cW/(SENT_MONTHS.length-1)),y=pad.t+cH*(1-(v-2)/8);if(!started){ctx.moveTo(x,y);started=true;}else ctx.lineTo(x,y);});ctx.stroke();const li=SENT_DATA[name].length-1;const lv=SENT_DATA[name][li];if(lv>0){const x=pad.l+li*(cW/(SENT_MONTHS.length-1)),y=pad.t+cH*(1-(lv-2)/8);ctx.fillStyle=SENT_COLORS[ni];ctx.beginPath();ctx.arc(x,y,3.5,0,Math.PI*2);ctx.fill();ctx.fillStyle='#f0ecf7';ctx.font='600 8px JetBrains Mono';ctx.textAlign='left';ctx.fillText(lv.toFixed(1),x+6,y+3);}});document.getElementById('sentLegend').innerHTML=names.map((n,i)=>`<div class="legend-item"><div class="legend-dot" style="background:${SENT_COLORS[i]}"></div>${n}</div>`).join('');}
+function drawBudgetChart(){const c=document.getElementById('chartBudget');if(!c)return;const ctx=c.getContext('2d');const W=c.parentElement.offsetWidth,H=c.parentElement.offsetHeight;c.width=W*2;c.height=H*2;c.style.width=W+'px';c.style.height=H+'px';ctx.scale(2,2);ctx.clearRect(0,0,W,H);const pad={t:15,r:15,b:50,l:12},cW=W-pad.l-pad.r,cH=H-pad.t-pad.b;const custs=CUSTOMERS.filter(c=>c.hoursBudget>0).sort((a,b)=>b.pacing-a.pacing);const maxP=130,barH=(cH-custs.length*4)/custs.length;custs.forEach((c,i)=>{const y=pad.t+i*(barH+4),w=cW*(Math.min(c.pacing,maxP)/maxP);const color=c.pacing>100?'#ef4444':c.pacing>85?'#f59e0b':'#22c55e';ctx.fillStyle=color;roundRect(ctx,pad.l,y,w,barH,3);ctx.fill();ctx.fillStyle='#a99bc4';ctx.font='500 9px DM Sans';ctx.textAlign='left';const nw=ctx.measureText(c.name).width;if(w>nw+40){ctx.fillStyle='#f0ecf7';ctx.fillText(c.name,pad.l+8,y+barH/2+3);}else ctx.fillText(c.name,pad.l+w+8,y+barH/2+3);ctx.fillStyle=color;ctx.font='600 9px JetBrains Mono';ctx.textAlign='right';ctx.fillText(c.pacing+'%',W-pad.r,y+barH/2+3);});const lineX=pad.l+cW*(100/maxP);ctx.strokeStyle='rgba(239,68,68,0.5)';ctx.lineWidth=1.5;ctx.setLineDash([4,3]);ctx.beginPath();ctx.moveTo(lineX,pad.t-5);ctx.lineTo(lineX,pad.t+cH+5);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle='#ef4444';ctx.font='600 9px JetBrains Mono';ctx.textAlign='center';ctx.fillText('100%',lineX,pad.t+cH+20);}
+function roundRect(ctx,x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.lineTo(x+w-r,y);ctx.quadraticCurveTo(x+w,y,x+w,y+r);ctx.lineTo(x+w,y+h-r);ctx.quadraticCurveTo(x+w,y+h,x+w-r,y+h);ctx.lineTo(x+r,y+h);ctx.quadraticCurveTo(x,y+h,x,y+h-r);ctx.lineTo(x,y+r);ctx.quadraticCurveTo(x,y,x+r,y);ctx.closePath();}
+
+function renderReportTables(){const risk=CUSTOMERS.filter(c=>c.tier==='risk'),success=CUSTOMERS.filter(c=>c.tier==='success'),neutral=CUSTOMERS.filter(c=>c.tier==='neutral');let h='';h+=`<div class="rtable-card"><div class="rtable-header risk"><h3>🔴 At Risk</h3><span class="rt-count">${risk.length}</span></div><table class="rtable"><thead><tr><th>Account</th><th>Sentiment</th><th>Risk</th><th>Budget</th><th>Renewal</th><th>Action</th></tr></thead><tbody>`;risk.forEach(c=>{h+=`<tr><td style="font-weight:600;color:var(--text)">${c.name}</td><td><span class="rt-sentiment neg">${c.sentiment}/10 ▼</span></td><td style="font-size:0.75rem;max-width:200px;color:var(--red)">${c.risk||'—'}</td><td style="font-family:'JetBrains Mono';font-size:0.78rem;color:${c.pacing>100?'var(--red)':'var(--text)'}">${c.pacing}%</td><td style="font-family:'JetBrains Mono';font-size:0.78rem">${c.renewalDate}</td><td><button class="rt-action" onclick="openGenModal('custom','${c.id}','Recovery — ${c.name}')">Recovery</button></td></tr>`;});h+=`</tbody></table></div>`;
+  h+=`<div class="rtable-card"><div class="rtable-header success"><h3>🟢 Successful — Expansion & G2</h3><span class="rt-count">${success.length}</span></div><table class="rtable"><thead><tr><th>Account</th><th>Sentiment</th><th>G2</th><th>G2 Potential</th><th>Revenue</th><th>Actions</th></tr></thead><tbody>`;success.forEach(c=>{const u=c.g2.people.filter(p=>!p.reviewed&&p.sentiment==='pos').length;h+=`<tr><td style="font-weight:600;color:var(--text)">${c.name}</td><td><span class="rt-sentiment pos">${c.sentiment}/10 ▲</span></td><td style="font-family:'JetBrains Mono';font-size:0.78rem;color:var(--amber)">★ ${c.g2.count}</td><td style="font-size:0.78rem;color:var(--green)">${u>0?u+' contacts':'All covered ✓'}</td><td style="font-family:'JetBrains Mono';font-size:0.78rem">${c.contractValue}</td><td style="display:flex;gap:0.3rem"><button class="rt-action cta" onclick="openGenModal('expansion','${c.id}','Expand — ${c.name}')">Expand</button><button class="rt-action">Ask G2</button></td></tr>`;});h+=`</tbody></table></div>`;
+  h+=`<div class="rtable-card"><div class="rtable-header neutral"><h3>⚪ Neutral — Value In Progress</h3><span class="rt-count">${neutral.length}</span></div><table class="rtable"><thead><tr><th>Account</th><th>Sentiment</th><th>Stage</th><th>Budget</th><th>Revenue</th><th>Action</th></tr></thead><tbody>`;neutral.forEach(c=>{const stage=c.hoursUsed===0?'Pre-delivery':c.pacing<50?'Early':'Mid-engagement';h+=`<tr><td style="font-weight:600;color:var(--text)">${c.name}</td><td><span class="rt-sentiment neu">${c.sentiment}/10</span></td><td style="font-size:0.78rem;color:var(--text2)">${stage}</td><td style="font-family:'JetBrains Mono';font-size:0.78rem">${c.pacing}%</td><td style="font-family:'JetBrains Mono';font-size:0.78rem">${c.contractValue}</td><td><button class="rt-action" onclick="openGenModal('roadmap','${c.id}','Roadmap — ${c.name}')">Roadmap</button></td></tr>`;});h+=`</tbody></table></div>`;
+  document.getElementById('reportTables').innerHTML=h;}
+
+// ═══ GEN MODAL ═══
+let currentGenType='',currentGenClient='';
+function openGenModal(type,clientId,title){
+  currentGenType=type;currentGenClient=clientId;conversationHistory=[];
+  document.getElementById('gmTitle').textContent='⚡ '+title;
+  document.querySelectorAll('.gm-step').forEach(s=>s.classList.remove('active'));
+  document.getElementById('genStep1').classList.add('active');
+  const c=clientId?CUSTOMERS.find(x=>x.id===clientId):null;
+  const labels={agenda:'Call Agenda',wrap:'Call Wrap',mbr:'Monthly Business Review',expansion:'Expansion Proposal',roadmap:'Engagement Roadmap',custom:'Custom Artifact'};
+  let inp=`<div style="font-size:0.72rem;color:var(--text3);margin-bottom:0.8rem;padding:0.5rem 0.7rem;background:var(--bg-alt);border-radius:8px">
+    <strong style="color:var(--purple-l)">Type:</strong> ${labels[type]||'Custom'}${c?` · <strong style="color:var(--purple-l)">Client:</strong> ${c.name} (${c.health})`:' · No client selected'}</div>`;
+  if(type==='agenda'){
+    inp+=`<div class="gm-field"><label>Storytelling Direction</label><textarea id="genDirection" placeholder="e.g., Lead with wins, then address overdue tasks. Keep it positive but flag the CFO metric request."></textarea></div>`;
+    inp+=`<div class="gm-field"><label>Tone</label><div class="gm-sentiment"><button onclick="selSent(this)" class="selected">🟢 Positive</button><button onclick="selSent(this)">🟡 Cautious</button><button onclick="selSent(this)">🔴 Tense</button></div></div>`;
+  }else if(type==='wrap'){
+    inp+=`<div class="gm-field"><label>Focus Areas</label><textarea id="genDirection" placeholder="e.g., Emphasize the CTO's specific concerns and what we committed to. Flag the budget overrun."></textarea></div>`;
+    inp+=`<div class="gm-field"><label>Tone</label><div class="gm-sentiment"><button onclick="selSent(this)" class="selected">🟡 Balanced</button><button onclick="selSent(this)">🔴 Urgent</button><button onclick="selSent(this)">🟢 Upbeat</button></div></div>`;
+  }else if(type==='mbr'){
+    inp+=`<div class="gm-field"><label>Narrative Direction</label><textarea id="genDirection" placeholder="e.g., Lead with ROI wins, address timeline slippage honestly, propose expansion."></textarea></div>`;
+    inp+=`<div class="gm-field"><label>Period</label><select id="genPeriod"><option>January 2026</option><option>Q4 2025</option><option>Last 90 Days</option></select></div>`;
+  }else if(type==='expansion'){
+    inp+=`<div class="gm-field"><label>Expansion Angle</label><textarea id="genDirection" placeholder="e.g., They need marketing analytics added. Budget likely $5-8K/mo incremental."></textarea></div>`;
+  }else if(type==='roadmap'){
+    inp+=`<div class="gm-field"><label>Roadmap Focus</label><textarea id="genDirection" placeholder="e.g., Recovery plan for Customer B — get back on track in 30 days."></textarea></div>`;
+  }else{
+    inp+=`<div class="gm-field"><label>What do you need?</label><textarea id="genDirection" placeholder="e.g., Write a recovery plan for the CTO meeting. Include a revised timeline and risk mitigations."></textarea></div>`;
+  }
+  document.getElementById('genInputArea').innerHTML=inp;
+  const o=document.getElementById('genOverlay');o.classList.add('open');requestAnimationFrame(()=>o.classList.add('visible'));
+}
+function selSent(b){b.parentElement.querySelectorAll('button').forEach(x=>x.classList.remove('selected'));b.classList.add('selected');}
+function closeGen(){const o=document.getElementById('genOverlay');o.classList.remove('visible');setTimeout(()=>o.classList.remove('open'),300);conversationHistory=[];}
+
+async function startGeneration(){
+  document.querySelectorAll('.gm-step').forEach(s=>s.classList.remove('active'));
+  document.getElementById('genStep2').classList.add('active');
+  // Animate data source loading
+  const steps=[{t:'Pulling Sybill transcripts…',d:300},{t:'Scanning Gmail threads…',d:600},{t:'Reading Asana tasks…',d:900},{t:'Checking Harvest hours…',d:1200},{t:'Generating with Claude…',d:1500}];
+  const progEl=document.getElementById('progSteps');
+  progEl.innerHTML=steps.map((s,i)=>`<div class="prog-step" id="ps-${i}"><span class="ps-icon">○</span>${s.t}</div>`).join('');
+  steps.forEach((s,i)=>{setTimeout(()=>{if(i>0){const p=document.getElementById('ps-'+(i-1));if(p){p.classList.replace('active','done');p.querySelector('.ps-icon').textContent='✓';}}const e=document.getElementById('ps-'+i);if(e){e.classList.add('active');e.querySelector('.ps-icon').textContent='◉';}},s.d);});
+  // Build prompt
+  const context=buildContext(currentGenClient,currentGenType);
+  const direction=document.getElementById('genDirection')?.value||'';
+  const toneEl=document.querySelector('.gm-sentiment .selected');
+  const tone=toneEl?toneEl.textContent:'';
+  const periodEl=document.getElementById('genPeriod');
+  const period=periodEl?periodEl.value:'';
+  let userMsg=`Generate a ${currentGenType.toUpperCase()} artifact.`;
+  if(direction)userMsg+=`\n\nDirection from EM: ${direction}`;
+  if(tone)userMsg+=`\nTone: ${tone}`;
+  if(period)userMsg+=`\nPeriod: ${period}`;
+  const systemPrompt=context+'\n\n'+getSystemPrompt(currentGenType);
+  conversationHistory=[{role:'user',content:userMsg}];
+  // Call API
+  const result=await callClaudeAPI(conversationHistory,systemPrompt);
+  conversationHistory.push({role:'assistant',content:result});
+  // Show result
+  const lastStep=document.getElementById('ps-'+(steps.length-1));
+  if(lastStep){lastStep.classList.replace('active','done');lastStep.querySelector('.ps-icon').textContent='✓';}
+  setTimeout(()=>showOutput(result),300);
+}
+
+function showOutput(text){
+  document.querySelectorAll('.gm-step').forEach(s=>s.classList.remove('active'));
+  document.getElementById('genStep3').classList.add('active');
+  const labels={agenda:'Call Agenda',wrap:'Call Wrap',mbr:'MBR Deck',expansion:'Expansion',roadmap:'Roadmap',custom:'Artifact'};
+  document.getElementById('outputTitle').textContent=labels[currentGenType]||'Artifact';
+  document.getElementById('outputBody').innerHTML=markdownToHTML(text);
+}
+
+async function refineOutput(){
+  const i=document.getElementById('refineInput');
+  if(!i.value.trim())return;
+  const refineText=i.value.trim();i.value='';
+  // Show loading state in output
+  document.getElementById('outputBody').innerHTML+='<div style="margin-top:1rem;padding:0.6rem;background:var(--bg-alt);border-radius:8px;display:flex;align-items:center;gap:0.5rem"><div class="spinner" style="width:16px;height:16px;border-width:2px"></div><span style="font-size:0.78rem;color:var(--text3)">Refining with Claude…</span></div>';
+  conversationHistory.push({role:'user',content:refineText});
+  const context=buildContext(currentGenClient,currentGenType);
+  const systemPrompt=context+'\n\n'+getSystemPrompt(currentGenType);
+  const result=await callClaudeAPI(conversationHistory,systemPrompt);
+  conversationHistory.push({role:'assistant',content:result});
+  document.getElementById('outputBody').innerHTML=markdownToHTML(result);
+}
+
+renderMeetings();renderPreCallBriefs();renderDashRenewals();
+let rT;window.addEventListener('resize',()=>{clearTimeout(rT);rT=setTimeout(()=>{if(document.getElementById('page-custanalytics').classList.contains('active'))drawCharts();if(document.getElementById('page-emperf').classList.contains('active'))drawTrendCharts();},200);});
+</script>
+</body>
+</html>
